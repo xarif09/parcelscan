@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ParcelScan v1.15.0</title>
+<title>ParcelScan v1.16.0</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600&family=Inter:wght@400;600&family=Noto+Sans+Thai:wght@400;600&display=swap" rel="stylesheet">
 <style>
 /* VOICE: เครื่องมือหน้างาน อ่านเร็ว ไม่มีของตกแต่ง
@@ -118,7 +118,7 @@ kbd{font:12px Inter,sans-serif;border:1px solid var(--line);border-radius:4px;pa
 </head>
 <body>
 <header>
-  <h1>ParcelScan <small>v1.15.0</small></h1>
+  <h1>ParcelScan <small>v1.16.0</small></h1>
   <div class="sp"><span class="s">โฟลเดอร์หลัก</span> <span id="folder">ยังไม่ได้เลือก</span></div>
   <button id="bResume" hidden></button>
   <button id="bFolder">เลือกโฟลเดอร์หลัก</button>
@@ -200,6 +200,11 @@ kbd{font:12px Inter,sans-serif;border:1px solid var(--line);border-radius:4px;pa
     <h3>การสแกน</h3>
     <div class="f"><span>รหัสต้องยาวอย่างน้อย<small>ตัวอักษรและตัวเลขรวมกัน</small></span><input data-set="minlen" type="number" min="4" max="40" style="width:6em"></div>
     <div class="f"><span>เลือกเฟรมที่คมที่สุดก่อนถ่าย<small>ช้าขึ้นราว 0.4 วินาที แต่ภาพเบลอน้อยลง</small></span><button data-tog="sharp" class="sw">เปิด</button></div>
+    <h3 id="s-crop">การครอป</h3>
+    <div class="f"><span>อัตราส่วนภาพ</span><select data-set="ratio"><option value="free">ตามภาพ (ตัดแค่มุมว่าง)</option><option value="1">1:1 จัตุรัส</option><option value="1.3333">4:3 แนวนอน</option><option value="0.75">3:4 แนวตั้ง</option><option value="1.5">3:2 แนวนอน</option><option value="0.6667">2:3 แนวตั้ง</option><option value="1.7778">16:9 แนวนอน</option><option value="0.5625">9:16 แนวตั้ง</option></select></div>
+    <div class="f"><span>ขนาดครอป <b id="cpctv"></b><small>100% = ใหญ่สุดที่ไม่มีมุมว่าง · ถ้าหาขอบฉลากเจอ จะไม่ตัดฉลาก</small></span><input type="range" data-set="cpct" min="30" max="100" step="5" aria-label="ขนาดครอป"></div>
+    <div class="f"><span>ให้ฉลากอยู่กึ่งกลางอัตโนมัติ<small>ปิดแล้วจะใช้กลางภาพแทน</small></span><button data-tog="center" class="sw">เปิด</button></div>
+    <div id="cprev" class="s" style="padding:10px 0">ถ่ายภาพหนึ่งครั้ง แล้วตัวอย่างการครอปจากภาพล่าสุดจะขึ้นที่นี่ ปรับค่าแล้วเห็นผลทันที</div>
     <h3>การบันทึก</h3>
     <div class="f"><span>ไฟล์ที่บันทึก<small>หมุนตรงแล้ว = หมุนตามมุม QR/บาร์โค้ด แล้วตัดมุมที่ว่างออก</small></span><select data-set="smode"><option value="both">หมุนตรงแล้ว + ภาพเดิม</option><option value="crop">หมุนตรงแล้วอย่างเดียว</option><option value="full">ภาพเดิมอย่างเดียว (ไม่หมุน)</option></select></div>
     <div class="f"><span>ประทับเวลาใต้ภาพ<small>เพิ่มแถบข้อมูลต่อท้ายภาพ ไม่บังเนื้อภาพ</small></span><button data-tog="stamp" class="sw">เปิด</button></div>
@@ -234,7 +239,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const WAIT='รอตรวจ', XS=['.full','.label'], SETF='parcelscan-settings.json';
 const ls={get(k,d){try{const v=localStorage.getItem('ps.'+k);return v==null?d:JSON.parse(v)}catch{return d}},set(k,v){try{localStorage.setItem('ps.'+k,JSON.stringify(v))}catch{}}};
 const S={root:null,rot:ls.get('rot',0),flip:ls.get('flip',false),zone:ls.get('zone',{x:.3,y:.3,w:.4,h:.4}),stamp:ls.get('stamp',true),sound:ls.get('sound',true),dev:ls.get('dev',''),res:ls.get('res','max'),
-  minlen:ls.get('minlen',8),sharp:ls.get('sharp',true),smode:({label:'crop'})[ls.get('smode','both')]||ls.get('smode','both'),qual:ls.get('qual',0.92),thai:ls.get('thai',true),rules:ls.get('rules',[]),
+  minlen:ls.get('minlen',8),sharp:ls.get('sharp',true),ratio:ls.get('ratio','free'),cpct:ls.get('cpct',70),center:ls.get('center',true),smode:({label:'crop'})[ls.get('smode','both')]||ls.get('smode','both'),qual:ls.get('qual',0.92),thai:ls.get('thai',true),rules:ls.get('rules',[]),
   index:new Map(),items:[],queue:[],busy:false,seen:new Map(),stream:null,paused:false,grabbing:false,ocrE:null,ocrT:null,ocrState:'ยังไม่เริ่ม',seq:0,filter:'all',lastRead:null};
 const video=$('view'),scan=document.createElement('canvas'),sctx=scan.getContext('2d',{willReadFrequently:true});
 const mk=(w,h)=>{const c=document.createElement('canvas');c.width=Math.max(1,Math.round(w));c.height=Math.max(1,Math.round(h));return c};
@@ -398,7 +403,7 @@ function capture(code,pos,c,manual){const name=safeName(code);
   for(const x of S.items)if(keyOf(x.name)==keyOf(name))x.dead=true;S.items=S.items.filter(x=>!x.dead);S.queue=S.queue.filter(x=>!x.dead);   // รหัสซ้ำ: เหลือเฉพาะภาพครั้งล่าสุด
   S.items.unshift(it);while(S.items.length>40){const i=S.items.findLastIndex(x=>x.status=='ok');if(i<0)break;S.items.splice(i,1)}
   S.queue.push(it);render();info();
-  setTimeout(async()=>{try{if(it.pos.ang==null)it.pos.ang=await codeAngle(c,code);it.D=deskew(c,it.pos.ang);it.lthumb=thumbOf(it.D.c,480);render()}catch{}pump()},0)}   // หมุนตามรหัสแล้วครอปทันทีหลังถ่าย ไม่ต้องรอ OCR หรือคิว
+  S.last={src:c,pos};setTimeout(async()=>{try{if(it.pos.ang==null)it.pos.ang=await codeAngle(c,code,it.pos);it.D=deskew(c,it.pos);cropPreview();it.lthumb=thumbOf(it.D.c,480);render()}catch{}pump()},0)}   // หมุนตามรหัสแล้วครอปทันทีหลังถ่าย ไม่ต้องรอ OCR หรือคิว
 async function pump(){if(S.busy)return;S.busy=true;while(S.queue.length){const it=S.queue.shift();info();try{await processItem(it)}catch(e){fail(it,e)}}S.busy=false;info()}
 
 /* ---------- หมุนภาพตามมุม QR/บาร์โค้ด แล้วครอปมุมที่ว่างออกเป็นสี่เหลี่ยม ---------- */
@@ -407,13 +412,55 @@ function maxRect(w,h,a){                                              // สี�
   const wl=w>=h,L=wl?w:h,Sh=wl?h:w;
   if(Sh<=2*s*c*L||Math.abs(s-c)<1e-10){const x=Sh/2;return wl?[x/s,x/c]:[x/c,x/s]}
   const c2=c*c-s*s;return[(w*c-h*s)/c2,(h*c-w*s)/c2]}
-function deskew(src,ang){if(ang==null||Math.abs(ang)<0.3*Math.PI/180)return{c:src,deg:ang==null?null:0};
-  const[w,h]=maxRect(src.width,src.height,ang),c=mk(w,h),x=c.getContext('2d');
-  x.translate(c.width/2,c.height/2);x.rotate(-ang);x.drawImage(src,-src.width/2,-src.height/2);return{c,deg:ang*180/Math.PI}}
-async function codeAngle(c,code){if(!wasmOk)return null;try{                 // ถ่ายเองหรือตัวอ่านสำรอง: หามุมรหัสจากภาพที่ถ่าย
+function otsu(h,n){let sum=0;for(let i=0;i<256;i++)sum+=i*h[i];let sB=0,wB=0,best=0,t=128;for(let i=0;i<256;i++){wB+=h[i];if(!wB)continue;const wF=n-wB;if(!wF)break;sB+=i*h[i];const mB=sB/wB,mF=(sum-sB)/wF,v=wB*wF*(mB-mF)**2;if(v>best){best=v;t=i}}return t}
+function hull(p){p.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]),lo=[],up=[];
+  for(const q of p){while(lo.length>1&&cr(lo[lo.length-2],lo[lo.length-1],q)<=0)lo.pop();lo.push(q)}
+  for(let i=p.length-1;i>=0;i--){const q=p[i];while(up.length>1&&cr(up[up.length-2],up[up.length-1],q)<=0)up.pop();up.push(q)}up.pop();lo.pop();return lo.concat(up)}
+function minRect(h){let best=null;for(let i=0;i<h.length;i++){const a=h[i],b=h[(i+1)%h.length],th=Math.atan2(b[1]-a[1],b[0]-a[0]),c=Math.cos(th),s=Math.sin(th);
+    let u0=1e9,u1=-1e9,v0=1e9,v1=-1e9;for(const q of h){const u=q[0]*c+q[1]*s,v=-q[0]*s+q[1]*c;if(u<u0)u0=u;if(u>u1)u1=u;if(v<v0)v0=v;if(v>v1)v1=v}
+    const ar=(u1-u0)*(v1-v0);if(!best||ar<best.area){const um=(u0+u1)/2,vm=(v0+v1)/2;best={area:ar,ang:th,a:u1-u0,b:v1-v0,cx:um*c-vm*s,cy:um*s+vm*c}}}return best}
+function findLabel(src,pos){const k=Math.min(1,900/Math.max(src.width,src.height)),W=Math.round(src.width*k),H=Math.round(src.height*k),N=W*H,full={cx:src.width/2,cy:src.height/2,a:src.width,b:src.height,ang:0,ok:false};
+  const c=mk(W,H),x=c.getContext('2d',{willReadFrequently:true});x.drawImage(src,0,0,W,H);const d=x.getImageData(0,0,W,H).data,L=new Uint8Array(N),hist=new Uint32Array(256);
+  for(let i=0,j=0;i<N;i++,j+=4){const l=(d[j]*77+d[j+1]*150+d[j+2]*29)>>8;L[i]=l;hist[l]++}
+  const t=Math.max(otsu(hist,N),110);let M=new Uint8Array(N);
+  for(let i=0,j=0;i<N;i++,j+=4){const mx=Math.max(d[j],d[j+1],d[j+2]),mn=Math.min(d[j],d[j+1],d[j+2]);M[i]=L[i]>=t&&mx-mn<70?1:0}
+  const R=2,T=new Uint8Array(N);                                      // ขยายพื้นที่ขาว 2 พิกเซล เพื่อข้ามเส้นตารางบนฉลาก
+  for(let y=0;y<H;y++)for(let x2=0;x2<W;x2++){let v=0;for(let q=Math.max(0,x2-R);q<=Math.min(W-1,x2+R)&&!v;q++)v=M[y*W+q];T[y*W+x2]=v}
+  for(let y=0;y<H;y++)for(let x2=0;x2<W;x2++){let v=0;for(let q=Math.max(0,y-R);q<=Math.min(H-1,y+R)&&!v;q++)v=T[q*W+x2];M[y*W+x2]=v}
+  const sx=Math.round(pos.x*k),sy=Math.round(pos.y*k),cs=Math.max(6,pos.size*k);let seed=-1;
+  for(let r=0;r<=cs*1.2&&seed<0;r+=2)for(let a=0;a<16&&seed<0;a++){const px=Math.round(sx+r*Math.cos(a*Math.PI/8)),py=Math.round(sy+r*Math.sin(a*Math.PI/8));if(px>=0&&py>=0&&px<W&&py<H&&M[py*W+px])seed=py*W+px}
+  if(seed<0)return full;
+  const Q=new Int32Array(N),mnx=new Int32Array(H).fill(W),mxx=new Int32Array(H).fill(-1);let qh=0,qt=0,cnt=0;Q[qt++]=seed;M[seed]=2;
+  while(qh<qt){const i=Q[qh++],y=(i/W)|0,x2=i-y*W;cnt++;if(x2<mnx[y])mnx[y]=x2;if(x2>mxx[y])mxx[y]=x2;
+    if(x2>0&&M[i-1]==1){M[i-1]=2;Q[qt++]=i-1}if(x2<W-1&&M[i+1]==1){M[i+1]=2;Q[qt++]=i+1}if(y>0&&M[i-W]==1){M[i-W]=2;Q[qt++]=i-W}if(y<H-1&&M[i+W]==1){M[i+W]=2;Q[qt++]=i+W}}
+  const pts=[];for(let y=0;y<H;y++)if(mxx[y]>=0){pts.push([mnx[y],y],[mxx[y]+1,y])}if(pts.length<6)return full;
+  const r=minRect(hull(pts));if(!r||r.area>.85*N||r.area<(cs*1.4)**2||cnt/r.area<.5)return full;   // ใหญ่เกิน เล็กเกิน หรือไม่เป็นแผ่นเรียบ: ใช้ภาพเต็ม
+  const p=1.03;return{cx:r.cx/k,cy:r.cy/k,a:r.a/k*p,b:r.b/k*p,ang:r.ang,ok:true}}
+function deskew(src,pos){                                              // หมุนตามมุมรหัส แล้วครอปตามอัตราส่วนและขนาดที่ตั้งไว้ โดยให้ฉลากอยู่กลางภาพ
+  let ang=pos.ang==null?0:pos.ang;if(Math.abs(ang)<0.3*Math.PI/180)ang=0;
+  const W=src.width,H=src.height,c=Math.cos(ang),s=Math.sin(ang),Wb=Math.abs(W*c)+Math.abs(H*s),Hb=Math.abs(W*s)+Math.abs(H*c);
+  const toR=(x,y)=>{const dx=x-W/2,dy=y-H/2;return[dx*c+dy*s+Wb/2,-dx*s+dy*c+Hb/2]};
+  const ins=(x,y)=>{const dx=x-Wb/2,dy=y-Hb/2,sx=dx*c-dy*s+W/2,sy=dx*s+dy*c+H/2;return sx>=-1&&sy>=-1&&sx<=W+1&&sy<=H+1};
+  const fits=(x,y,w,h)=>ins(x-w/2,y-h/2)&&ins(x+w/2,y-h/2)&&ins(x-w/2,y+h/2)&&ins(x+w/2,y+h/2);
+  const mr=ang?maxRect(W,H,ang):[W,H],R=S.ratio=='free'?mr[0]/mr[1]:+S.ratio||mr[0]/mr[1];
+  let lo=1,hi=Wb;for(let i=0;i<32;i++){const m=(lo+hi)/2;if(fits(Wb/2,Hb/2,m,m/R))lo=m;else hi=m}const w0=lo;   // กว้างสุดที่อัตราส่วนนี้ไม่มีมุมว่าง
+  let cen=[Wb/2,Hb/2],need=0,why=[];
+  if(S.center){const L=findLabel(src,pos);
+    if(L.ok){cen=toR(L.cx,L.cy);const ux=Math.cos(L.ang),uy=Math.sin(L.ang),xs=[],ys=[];
+      for(const[i,j]of[[1,1],[1,-1],[-1,1],[-1,-1]]){const q=toR(L.cx+i*L.a/2*ux-j*L.b/2*uy,L.cy+i*L.a/2*uy+j*L.b/2*ux);xs.push(q[0]);ys.push(q[1])}
+      need=Math.max((Math.max(...xs)-Math.min(...xs))*1.08,(Math.max(...ys)-Math.min(...ys))*1.08*R);why.push('ฉลากอยู่กลางภาพ')}   // กรอบต้องใหญ่พอไม่ตัดฉลาก
+    else{cen=toR(pos.x,pos.y);why.push('หาขอบฉลากไม่เจอ ใช้รหัสเป็นจุดกลาง')}}
+  const w=Math.min(w0,Math.max(w0*S.cpct/100,need)),h=w/R,at=t=>[cen[0]+(Wb/2-cen[0])*t,cen[1]+(Hb/2-cen[1])*t];
+  let t=0;if(!fits(...at(0),w,h)){let a=0,b=1;for(let i=0;i<24;i++){const m=(a+b)/2;if(fits(...at(m),w,h))b=m;else a=m}t=b;if(S.center&&t>.05)why.push('เลื่อนเข้าหากลางเล็กน้อยเพื่อไม่ให้มีมุมว่าง')}
+  if(need>=w0*.999&&need>0)why.push('ฉลากใหญ่เกินกรอบ ใช้ขนาดใหญ่สุด');
+  const[cx,cy]=at(t),o=mk(w,h),x=o.getContext('2d');x.translate(o.width/2-cx+Wb/2,o.height/2-cy+Hb/2);x.rotate(-ang);x.drawImage(src,-W/2,-H/2);
+  return{c:o,deg:pos.ang==null?null:ang*180/Math.PI,why:why.join(' · ')}}
+async function codeAngle(c,code,pos){if(!wasmOk)return null;try{                 // ถ่ายเองหรือตัวอ่านสำรอง: หามุมและตำแหน่งรหัสจากภาพที่ถ่าย
     const k=Math.min(1,2000/Math.max(c.width,c.height)),t=mk(c.width*k,c.height*k),x=t.getContext('2d',{willReadFrequently:true});x.drawImage(c,0,0,t.width,t.height);
     const rs=(await ZXingWASM.readBarcodes(x.getImageData(0,0,t.width,t.height),WOPT)).filter(r=>r.isValid);if(!rs.length)return null;
-    const r=rs.find(r=>r.text.trim()==code)||rs[0],p=r.position;return Math.atan2(p.topRight.y-p.topLeft.y,p.topRight.x-p.topLeft.x)}catch{return null}}
+    const r=rs.find(r=>r.text.trim()==code)||rs[0],p=r.position;
+    if(pos){pos.x=(p.topLeft.x+p.topRight.x+p.bottomRight.x+p.bottomLeft.x)/4/k;pos.y=(p.topLeft.y+p.topRight.y+p.bottomRight.y+p.bottomLeft.y)/4/k;pos.size=Math.hypot(p.topRight.x-p.topLeft.x,p.topRight.y-p.topLeft.y)/k}
+    return Math.atan2(p.topRight.y-p.topLeft.y,p.topRight.x-p.topLeft.x)}catch{return null}}
 function rot90(c,q){if(!q)return c;const o=q%2?mk(c.height,c.width):mk(c.width,c.height),x=o.getContext('2d');x.translate(o.width/2,o.height/2);x.rotate(q*Math.PI/2);x.drawImage(c,-c.width/2,-c.height/2);return o}
 
 /* ---------- OCR ---------- */
@@ -462,17 +509,17 @@ function classify(text,code){let P=prep(text);const C=code.toUpperCase(),out={pl
 
 /* ---------- ประมวลผลหนึ่งชิ้น ---------- */
 function stamped(c,it){const fs=Math.max(16,Math.round(Math.max(c.width,c.height)/70)),pd=Math.round(fs*.55),lh=fs*1.3,
-  l=[`${dstr(it.time)} ${tstr(it.time)}  ·  ${it.name}`,`${it.plat} / ${it.car}${it.manual?'  ·  ถ่ายเอง':''}  ·  ParcelScan v1.15.0`],h=Math.round(l.length*lh+pd*2),o=mk(c.width,c.height+h),x=o.getContext('2d');
+  l=[`${dstr(it.time)} ${tstr(it.time)}  ·  ${it.name}`,`${it.plat} / ${it.car}${it.manual?'  ·  ถ่ายเอง':''}  ·  ParcelScan v1.16.0`],h=Math.round(l.length*lh+pd*2),o=mk(c.width,c.height+h),x=o.getContext('2d');
   x.drawImage(c,0,0);x.fillStyle='#111';x.fillRect(0,c.height,o.width,h);x.fillStyle='#fff';x.font=`600 ${fs}px Inter,"Noto Sans Thai",sans-serif`;x.textBaseline='top';
   l.forEach((s,i)=>x.fillText(s,pd,c.height+pd+i*lh,o.width-pd*2));return o}
 const toJpg=c=>new Promise((res,rej)=>c.toBlob(b=>b?res(b):rej(new Error('สร้างไฟล์ JPG ไม่ได้')),'image/jpeg',+S.qual));
 async function processItem(it){if(it.dead)return;it.status='proc';const src=it.canvas,step=m=>{it.msg=m;render()};
-  if(!it.D){if(it.pos.ang==null)it.pos.ang=await codeAngle(src,it.code);it.D=deskew(src,it.pos.ang);it.lthumb=thumbOf(it.D.c,480)}
+  if(!it.D){if(it.pos.ang==null)it.pos.ang=await codeAngle(src,it.code,it.pos);it.D=deskew(src,it.pos);it.lthumb=thumbOf(it.D.c,480)}
   const D=it.D;step('กำลังอ่านฉลาก…');const text=await readText(D.c),k=classify(text,it.code);
   if(it.dead)return;
   const old=S.index.get(keyOf(it.name));it.old=old||null;if(old)it.name=old.name;it.date=old?old.date:dstr(it.time);
   it.plat=safeName(k.plat||(old&&old.plat!=WAIT?old.plat:WAIT));it.car=safeName(k.car||(old&&old.car!=WAIT?old.car:WAIT));
-  it.why=[D.deg==null?'ไม่พบมุมรหัส จึงไม่ได้หมุน':D.deg==0?'รหัสตรงอยู่แล้ว ไม่ต้องหมุน':`หมุนตามรหัส ${D.deg.toFixed(1)}° แล้วครอปมุมที่ว่างออก`,...(k.why.length?k.why:['ไม่พบคำที่บอกแพลตฟอร์มหรือขนส่ง'])].join(' · ');
+  it.why=[D.deg==null?'ไม่พบมุมรหัส จึงไม่ได้หมุน':D.deg==0?'รหัสตรงอยู่แล้ว ไม่ต้องหมุน':`หมุนตามรหัส ${D.deg.toFixed(1)}°`,...(D.why?[D.why]:[]),...(k.why.length?k.why:['ไม่พบคำที่บอกแพลตฟอร์มหรือขนส่ง'])].join(' · ');
   it.text=text.trim();
   const main=S.smode=='full'?src:D.c;it.blob=await toJpg(S.stamp?stamped(main,it):main);
   it.xblob=S.smode=='both'&&D.c!==src?await toJpg(S.stamp?stamped(src,it):src):null;
@@ -568,16 +615,19 @@ $('dlg').addEventListener('close',()=>setImg(''));
 
 /* ---------- ตั้งค่า ---------- */
 $('bAdj').onclick=()=>openSet('s-adj');
-function openSet(sec){$('set').showModal();if(sec)$(sec).scrollIntoView({block:'start'})}
+function openSet(sec){$('set').showModal();cropPreview();if(sec)$(sec).scrollIntoView({block:'start'})}
 $('bSet').onclick=()=>openSet();$('sclose').onclick=()=>$('set').close();$('set').addEventListener('click',e=>{if(e.target==$('set'))$('set').close()});
 /* ค่าเดียวกันมีทั้งในแผงปรับแต่งด่วนและหน้าตั้งค่า: ผูกด้วย data-tog / data-set แล้วซิงก์ทุกจุด */
-const TOG={sound:v=>v&&beep('ok'),thai:v=>v&&S.stream&&initOcr(),flip:()=>{S.seen.clear();layout()}};
+const TOG={center:()=>cropPreview(),sound:v=>v&&beep('ok'),thai:v=>v&&S.stream&&initOcr(),flip:()=>{S.seen.clear();layout()}};
 function syncTogs(){document.querySelectorAll('[data-tog]').forEach(b=>{const v=!!S[b.dataset.tog];b.setAttribute('aria-pressed',v);if(b.classList.contains('sw'))b.textContent=v?'เปิด':'ปิด'})}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-tog]');if(!b)return;const k=b.dataset.tog;S[k]=!S[k];ls.set(k,S[k]);syncTogs();if(TOG[k])TOG[k](S[k])});
-const SET={dev:()=>openCam(),res:()=>{if(S.stream)openCam()},minlen:v=>cl(Math.round(+v)||8,4,40),qual:v=>+v};
-function syncSets(){document.querySelectorAll('[data-set]').forEach(el=>{const k=el.dataset.set;if(k!='dev'&&document.activeElement!==el)el.value=String(S[k])})}
-document.addEventListener('change',e=>{const el=e.target.closest('[data-set]');if(!el)return;const k=el.dataset.set;let v=el.value;if(k=='minlen'||k=='qual')v=SET[k](v);S[k]=v;ls.set(k,v);el.value=String(v);
-  if(k=='dev')document.querySelectorAll('[data-set=dev]').forEach(s=>s.value=v);syncSets();if(k=='dev'||k=='res')SET[k]()});
+const SET={dev:()=>openCam(),res:()=>{if(S.stream)openCam()},minlen:v=>cl(Math.round(+v)||8,4,40),qual:v=>+v,cpct:v=>cl(Math.round(+v)||70,30,100)};
+function syncSets(){document.querySelectorAll('[data-set]').forEach(el=>{const k=el.dataset.set;if(k!='dev'&&document.activeElement!==el)el.value=String(S[k])});$('cpctv').textContent=S.cpct+'%'}
+document.addEventListener('change',e=>{const el=e.target.closest('[data-set]');if(!el)return;const k=el.dataset.set;let v=el.value;if(k=='minlen'||k=='qual'||k=='cpct')v=SET[k](v);S[k]=v;ls.set(k,v);el.value=String(v);
+  if(k=='dev')document.querySelectorAll('[data-set=dev]').forEach(s=>s.value=v);syncSets();if(k=='dev'||k=='res')SET[k]();if(k=='ratio'||k=='cpct')cropPreview()});
+document.addEventListener('input',e=>{const el=e.target.closest('[data-set=cpct]');if(!el)return;S.cpct=SET.cpct(el.value);ls.set('cpct',S.cpct);$('cpctv').textContent=S.cpct+'%';cropPreview()});
+let cpT;function cropPreview(){clearTimeout(cpT);cpT=setTimeout(()=>{if(!S.last||!$('set').open)return;try{const D=deskew(S.last.src,S.last.pos),box=$('cprev');box.className='';
+  box.innerHTML=`<img alt="ตัวอย่างการครอป" style="display:block;max-width:100%;max-height:320px;margin:auto;background:#000;border-radius:6px" src="${thumbOf(D.c,640)}"><div class="s" style="margin-top:6px">ตัวอย่างจากภาพล่าสุด ${Math.round(D.c.width)} × ${Math.round(D.c.height)} พิกเซล${D.why?' · '+esc(D.why):''} · มีผลกับภาพที่ถ่ายต่อจากนี้</div>`}catch{}},120)}
 syncTogs();syncSets();
 const RT={text:'ข้อความบนฉลาก',prefix:'รหัสขึ้นต้นด้วย',pattern:'รูปแบบรหัส'};
 function renderRules(){$('rules').innerHTML=S.rules.map((r,i)=>`<div class="rule" data-i="${i}"><select data-k="t" aria-label="ตรวจจาก">${Object.entries(RT).map(([v,n])=>`<option value="${v}"${r.t==v?' selected':''}>${n}</option>`).join('')}</select>
@@ -593,7 +643,7 @@ $('rtest').oninput=testRules;
 $('builtin').innerHTML=BUILT.map(r=>`<li>${esc(RT[r.t])} “${esc(r.p)}” → ${esc([r.plat,r.car].filter(Boolean).join(' / '))}</li>`).join('');
 async function loadSettingsFile(){try{const f=await(await S.root.getFileHandle(SETF)).getFile(),j=JSON.parse(await f.text());if(Array.isArray(j.rules)){S.rules=j.rules.filter(r=>r&&RT[r.t]).map(r=>({t:r.t,p:String(r.p||''),plat:String(r.plat||''),car:String(r.car||'')}));ls.set('rules',S.rules);renderRules()}}
   catch(e){if(S.rules.length)saveSettingsFile()}}
-async function saveSettingsFile(){if(!S.root)return;try{const fh=await S.root.getFileHandle(SETF,{create:true}),w=await fh.createWritable();await w.write(JSON.stringify({app:'ParcelScan',version:'1.15.0',rules:S.rules},null,2));await w.close()}catch{}}
+async function saveSettingsFile(){if(!S.root)return;try{const fh=await S.root.getFileHandle(SETF,{create:true}),w=await fh.createWritable();await w.write(JSON.stringify({app:'ParcelScan',version:'1.16.0',rules:S.rules},null,2));await w.close()}catch{}}
 renderRules();fillLists();
 
 /* ---------- ปุ่มลัด ---------- */
