@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ParcelScan v1.11.1</title>
+<title>ParcelScan v1.11.2</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600&family=Inter:wght@400;600&family=Noto+Sans+Thai:wght@400;600&display=swap" rel="stylesheet">
 <style>
 /* VOICE: เครื่องมือหน้างาน อ่านเร็ว ไม่มีของตกแต่ง
@@ -79,7 +79,7 @@ dialog div span{flex:1;overflow-wrap:anywhere}dialog button{background:#222;colo
 </head>
 <body>
 <header>
-  <h1>ParcelScan <small>v1.11.1</small></h1>
+  <h1>ParcelScan <small>v1.11.2</small></h1>
   <div class="sp"><span class="s">โฟลเดอร์หลัก</span> <span id="folder">ยังไม่ได้เลือก</span></div>
   <button id="bResume" hidden></button>
   <button id="bFolder">เลือกโฟลเดอร์หลัก</button>
@@ -134,7 +134,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const pad=n=>String(n).padStart(2,'0');
 const dstr=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 const tstr=d=>`${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
-const WAIT='รอตรวจ', MINLEN=8, VER='1.11.1';
+const WAIT='รอตรวจ', MINLEN=8, VER='1.11.2';
 const ls={get(k,d){try{const v=localStorage.getItem('ps.'+k);return v==null?d:JSON.parse(v)}catch{return d}},set(k,v){try{localStorage.setItem('ps.'+k,JSON.stringify(v))}catch{}}};
 const S={root:null,rot:ls.get('rot',0),zone:ls.get('zone',{x:.3,y:.3,w:.4,h:.4}),stamp:ls.get('stamp',true),sound:ls.get('sound',true),dev:ls.get('dev',''),res:ls.get('res','max'),
   index:new Map(),items:[],queue:[],busy:false,seen:new Map(),stream:null,ocr:null,ocrState:'ยังไม่เริ่ม',seq:0};
@@ -212,14 +212,15 @@ const endDrag=()=>{if(drag){drag=null;ls.set('zone',S.zone)}};stage.addEventList
 placeZone();
 
 /* ---------- อ่านรหัสในกรอบ ---------- */
-let reader,wasmOk=!!window.ZXingWASM;
+let others=[],reader,wasmOk=!!window.ZXingWASM;
 if(wasmOk)try{ZXingWASM.prepareZXingModule({overrides:{locateFile:(f,pre)=>f.endsWith('.wasm')?'https://cdn.jsdelivr.net/npm/zxing-wasm@2.2.4/dist/reader/'+f:pre+f}})}catch{}
 const WOPT={tryHarder:true,tryRotate:true,tryInvert:true,tryDownscale:true,maxNumberOfSymbols:8};
-async function decode(){const[rw,rh]=rdim();if(!rw)return null;const z=S.zone,zw=z.w*rw,zh=z.h*rh,k=Math.min(1,1400/Math.max(zw,zh));
+async function decode(){others=[];const[rw,rh]=rdim();if(!rw)return null;const z=S.zone,zw=z.w*rw,zh=z.h*rh,k=Math.min(1,1400/Math.max(zw,zh));
   scan.width=Math.max(8,Math.round(zw*k));scan.height=Math.max(8,Math.round(zh*k));sctx.setTransform(k,0,0,k,-z.x*rw*k,-z.y*rh*k);drawRot(sctx,rw,rh);sctx.setTransform(1,0,0,1,0,0);
   if(wasmOk)try{const rs=(await ZXingWASM.readBarcodes(sctx.getImageData(0,0,scan.width,scan.height),WOPT)).filter(r=>r.isValid&&r.text.trim());if(!rs.length)return null;
       const d=r=>{const p=r.position,cx=(p.topLeft.x+p.bottomRight.x)/2-scan.width/2,cy=(p.topLeft.y+p.bottomRight.y)/2-scan.height/2;return cx*cx+cy*cy};
-      const ok=rs.filter(r=>validCode(r.text.trim())).sort((a,b)=>d(a)-d(b));return(ok[0]||rs[0]).text.trim()   // หลายรหัสในกรอบ: ใช้รหัสที่ใกล้กลางกรอบที่สุด
+      const ok=rs.filter(r=>validCode(r.text.trim())).sort((a,b)=>d(a)-d(b));others=ok.map(r=>r.text.trim());const known=ok.find(r=>S.index.has(keyOf(safeName(r.text.trim()))));
+      return(known||ok[0]||rs[0]).text.trim()   // หลายรหัสในกรอบ: ใช้รหัสที่เคยบันทึกแล้วก่อน ไม่งั้นใช้รหัสที่ใกล้กลางกรอบที่สุด
     }catch(e){wasmOk=false;if(!window.ZXing)return null}
   if(!reader){const Z=ZXing,h=new Map();h.set(Z.DecodeHintType.TRY_HARDER,true);reader=new Z.MultiFormatReader();reader.setHints(h)}
   try{return reader.decodeWithState(new ZXing.BinaryBitmap(new ZXing.HybridBinarizer(new ZXing.HTMLCanvasElementLuminanceSource(scan)))).getText().trim()}catch{return null}}
@@ -230,7 +231,7 @@ async function tick(){if(document.hidden||video.readyState<2||drag){setTimeout(t
   if(!t){$('read').textContent='รอรหัสในกรอบสีฟ้า';return}
   if(!validCode(t)){$('read').textContent='รหัสสั้นเกินไป (ต้องมีอย่างน้อย '+MINLEN+' ตัว)';return}
   $('read').textContent=t.length>40?t.slice(0,40)+'…':t;
-  const had=S.seen.has(t);S.seen.set(t,now);if(!had)capture(t)}
+  const had=S.seen.has(t);for(const c of[t,...others])S.seen.set(c,now);if(!had)capture(t)}   // รหัสอื่นบนพัสดุชิ้นเดียวกันไม่สั่งถ่ายซ้ำ
 
 /* ---------- ถ่ายภาพเต็มเฟรม ---------- */
 const safeName=t=>(t.replace(/[\\/:*?"<>|\x00-\x1f]/g,'_').replace(/[. ]+$/,'').slice(0,120)||'_');
@@ -238,6 +239,7 @@ function capture(code){const[rw,rh]=rdim(),c=document.createElement('canvas');c.
   const th=document.createElement('canvas'),k=480/rw;th.width=480;th.height=Math.round(rh*k);th.getContext('2d').drawImage(c,0,0,th.width,th.height);
   const name=safeName(code),it={id:++S.seq,code,name,time:new Date(),canvas:c,w:rw,h:rh,thumb:th.toDataURL('image/jpeg',.7),status:'proc',msg:'กำลังอ่านใบปะหน้า…',upd:S.index.has(keyOf(name))};
   const f=$('flash');f.classList.remove('on');void f.offsetWidth;f.classList.add('on');beep(it.upd?'upd':'ok');
+  for(const x of S.items)if(keyOf(x.name)==keyOf(name))x.dead=true;S.items=S.items.filter(x=>!x.dead);S.queue=S.queue.filter(x=>!x.dead);   // รหัสซ้ำ: เหลือเฉพาะภาพครั้งล่าสุด
   S.items.unshift(it);while(S.items.length>40){const i=S.items.findLastIndex(x=>x.status=='ok');if(i<0)break;S.items.splice(i,1)}
   S.queue.push(it);render();pump()}
 async function pump(){if(S.busy)return;S.busy=true;while(S.queue.length){const it=S.queue.shift();try{await processItem(it)}catch(e){fail(it,e)}}S.busy=false}
@@ -257,8 +259,8 @@ function classify(text,code){const T=(text||'').toUpperCase(),C=code.toUpperCase
 function stampOn(c,it){const x=c.getContext('2d'),fs=Math.max(16,Math.round(Math.min(c.width,c.height)/42)),pd=Math.round(fs*.5);x.font=`600 ${fs}px Inter,"Noto Sans Thai",sans-serif`;x.textBaseline='top';
   const l=[`${dstr(it.time)} ${tstr(it.time)}`,it.name,`${it.plat} / ${it.car}`],w=Math.min(c.width,Math.max(...l.map(s=>x.measureText(s).width))+pd*2),h=l.length*fs*1.3+pd*2;
   x.fillStyle='rgba(0,0,0,.62)';x.fillRect(0,c.height-h,w,h);x.fillStyle='#fff';l.forEach((s,i)=>x.fillText(s,pd,c.height-h+pd+i*fs*1.3,c.width-pd*2))}
-async function processItem(it){const text=await readLabel(it.canvas),k=classify(text,it.code),old=S.index.get(keyOf(it.name));
-  it.old=old||null;it.date=old?old.date:dstr(it.time);
+async function processItem(it){if(it.dead)return;const text=await readLabel(it.canvas),k=classify(text,it.code),old=S.index.get(keyOf(it.name));
+  it.old=old||null;if(old)it.name=old.name;it.date=old?old.date:dstr(it.time);
   it.plat=k.plat||(old&&old.plat!=WAIT?old.plat:WAIT);it.car=k.car||(old&&old.car!=WAIT?old.car:WAIT);
   if(S.stamp)stampOn(it.canvas,it);
   it.blob=await new Promise(r=>it.canvas.toBlob(r,'image/jpeg',.92));it.canvas=null;if(!it.blob)throw new Error('สร้างไฟล์ JPG ไม่ได้');
@@ -273,7 +275,7 @@ async function save(it){it.status='proc';it.msg='กำลังบันทึ�
     try{await logCsv(it)}catch{toast('บันทึกรูปแล้ว แต่เขียน log.csv ไม่ได้ (ปิดไฟล์ใน Excel ก่อน)',true)}
   }catch(e){fail(it,e)}
   render();renderSum();renderSearch()}
-function fail(it,e){it.status='fail';it.msg='บันทึกไม่สำเร็จ: '+(e&&e.message||e);beep('fail');toast(it.name+' บันทึกไม่สำเร็จ กด “บันทึกอีกครั้ง”',true);render()}
+function fail(it,e){if(it.dead)return;it.status='fail';it.msg='บันทึกไม่สำเร็จ: '+(e&&e.message||e);beep('fail');toast(it.name+' บันทึกไม่สำเร็จ กด “บันทึกอีกครั้ง”',true);render()}
 async function retry(id){const it=S.items.find(x=>x.id==id);if(!it||!it.blob)return;try{await S.root.requestPermission({mode:'readwrite'})}catch{}await save(it)}
 const cell=v=>{v=String(v);if(/^[=+\-@\t\r]/.test(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"'};
 async function logCsv(it){const now=new Date(),d=await dirAt([dstr(now)],true),fh=await d.getFileHandle('log.csv',{create:true}),size=(await fh.getFile()).size,w=await fh.createWritable({keepExistingData:true});
