@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ParcelScan v1.13.0</title>
+<title>ParcelScan v1.14.0</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600&family=Inter:wght@400;600&family=Noto+Sans+Thai:wght@400;600&display=swap" rel="stylesheet">
 <style>
 /* VOICE: เครื่องมือหน้างาน อ่านเร็ว ไม่มีของตกแต่ง
    IDEA: แผงควบคุมห้องแพ็กของ — จอกล้องใหญ่ แถบเครื่องมือติดใต้กล้อง แถบข้อมูลบางเรียงข้าง
    PICTURE: ภาพกล้องสดพร้อมกรอบสีฟ้า คือภาพหลักของหน้า
    COLOUR/TYPE: ขาว เทา ดำ และฟ้า #1677ff เป็นสีเดียวที่บอกสถานะกดอยู่/ทำงาน แดงใช้เฉพาะข้อผิดพลาด · Inter Tight + Inter + Noto Sans Thai
-   LAYOUT: กล้องกับแผงปรับแต่งด่วนซ้าย แถบล่าสุด/สรุป/ค้นหาเรียงขวา รายการภาพล่าสุดเต็มกว้างด้านล่าง */
+   LAYOUT: กล้องซ้าย แถบล่าสุด/สรุป/ค้นหาเรียงขวา รายการภาพล่าสุดเต็มกว้างด้านล่าง */
 :root{color-scheme:light dark;--bg:light-dark(#eef1f4,#111316);--panel:light-dark(#fff,#1b1e22);--ink:light-dark(#111418,#f1f3f5);--mute:light-dark(#5f6873,#9aa3ad);--line:light-dark(#d3d8de,#33383f);--soft:light-dark(#f5f7f9,#24282d);--red:#e5342b;--blue:light-dark(#1677ff,#4b9dff);--blue-soft:light-dark(#e8f1ff,#16263d);--ok:var(--blue);--amber:var(--mute)}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,"Noto Sans Thai",system-ui,sans-serif;overflow-x:clip}
@@ -60,8 +60,9 @@ main{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:12px;
 #tools .sep{flex:1}
 #rotv{color:#cfd6dc;font-size:14px;min-width:3.2em;text-align:center;font-variant-numeric:tabular-nums}
 .side{display:grid;gap:12px;align-content:start}
-.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px}
+.pair{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:6px;align-items:start}
 .pair img,#lastimg{width:100%;aspect-ratio:4/3;object-fit:contain;background:#000;border-radius:6px;display:block;cursor:zoom-in}
+.pair img:first-child{aspect-ratio:3/4}
 .code{font-weight:600;font-size:19px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
 .st{display:inline-block;padding:2px 9px;border-radius:99px;font-size:13px;font-weight:600;border:1px solid currentColor;white-space:nowrap}
 .st.ok{color:var(--blue)}.st.fail{color:var(--red)}.st.proc{color:var(--mute)}.st.wait{color:var(--ink);border-style:dashed}
@@ -110,12 +111,7 @@ dialog::backdrop{background:rgba(0,0,0,.72)}
 #ask p{margin:6px 0 12px}#ask .btns{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}
 #toast{position:fixed;left:50%;bottom:18px;translate:-50% 0;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:6px;max-width:92vw;display:none;z-index:9}
 #toast.err{background:var(--red);color:#fff}
-#quick{margin-top:12px}
-#quick .qg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:10px 12px}
-#quick label{display:grid;gap:4px;font-size:13px;color:var(--mute)}#quick label select,#quick label input{color:var(--ink)}
-.togs{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}.togs button{min-height:40px;border-radius:99px}
-#adj .f{border-color:var(--line)}#adj{margin-top:12px}
-#quick h2{display:flex;gap:8px;align-items:baseline}#quick h2 small{font-weight:400}
+#adj{margin-top:4px}
 kbd{font:12px Inter,sans-serif;border:1px solid var(--line);border-radius:4px;padding:0 5px}
 @media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}#dlg .vw{grid-template-columns:minmax(0,1fr)}#dimg{height:60vh}#dlg aside{border:0}}
 @media(max-width:600px){.rule{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px}.rule select{grid-column:1/-1}.rhead{display:none}#builtin{columns:1}}
@@ -123,7 +119,7 @@ kbd{font:12px Inter,sans-serif;border:1px solid var(--line);border-radius:4px;pa
 </head>
 <body>
 <header>
-  <h1>ParcelScan <small>v1.13.0</small></h1>
+  <h1>ParcelScan <small>v1.14.0</small></h1>
   <div class="sp"><span class="s">โฟลเดอร์หลัก</span> <span id="folder">ยังไม่ได้เลือก</span></div>
   <button id="bResume" hidden></button>
   <button id="bFolder">เลือกโฟลเดอร์หลัก</button>
@@ -146,21 +142,11 @@ kbd{font:12px Inter,sans-serif;border:1px solid var(--line);border-radius:4px;pa
         <button id="bRotR" class="ic" aria-label="หมุนขวา 90 องศา" title="หมุนขวา ปุ่มลัด R"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></button>
         <button data-tog="flip" aria-pressed="false" title="กลับภาพซ้ายขวา">กลับด้าน</button>
         <span class="sep"></span>
+        <button id="bAdj">ปรับภาพกล้อง</button>
         <button id="bFull" title="ปุ่มลัด F">เต็มจอ</button>
       </div>
     </div>
     <p class="s" id="info">ความละเอียดกล้อง — · OCR ยังไม่เริ่ม · ปุ่มลัด <kbd>Space</kbd> หยุด/สแกนต่อ <kbd>M</kbd> ถ่ายเอง <kbd>R</kbd> หมุน <kbd>F</kbd> เต็มจอ</p>
-    <section class="p" id="quick">
-      <h2>ปรับแต่งด่วน <small class="s">เปลี่ยนแล้วมีผลทันที</small></h2>
-      <div class="qg">
-        <label>กล้องที่ใช้<select data-set="dev"><option value="">กล้องเริ่มต้น</option></select></label>
-        <label>ความละเอียด<select data-set="res"><option value="max">ละเอียดสูงสุด</option><option value="1080">1080p</option><option value="720">720p</option></select></label>
-        <label>ไฟล์ที่บันทึก<select data-set="smode"><option value="both">ภาพเต็ม + ฉลากตั้งตรง</option><option value="full">ภาพเต็มอย่างเดียว</option><option value="label">ฉลากตั้งตรงอย่างเดียว</option></select></label>
-        <label>รหัสยาวอย่างน้อย (ตัว)<input data-set="minlen" type="number" min="4" max="40"></label>
-      </div>
-      <div class="togs" role="group" aria-label="เปิดปิดฟังก์ชัน"><button data-tog="stamp">ประทับเวลาใต้ภาพ</button><button data-tog="sound">เสียงแจ้งเตือน</button><button data-tog="sharp">เลือกเฟรมคมที่สุด</button><button data-tog="thai">อ่านภาษาไทย</button><button data-tog="flip">กลับภาพซ้ายขวา</button></div>
-      <div id="adj" class="s">ซูม โฟกัส และแสง จะขึ้นที่นี่เมื่อเปิดกล้อง ถ้ากล้องรุ่นนั้นเปิดให้ปรับ</div>
-    </section>
   </section>
   <div class="side">
     <section class="p" id="last">
@@ -210,7 +196,8 @@ kbd{font:12px Inter,sans-serif;border:1px solid var(--line);border-radius:4px;pa
     <div class="f"><span>ความละเอียด<small>ถ้าภาพกระตุกให้ลดเป็น 1080p</small></span><select data-set="res"><option value="max">ละเอียดสูงสุด</option><option value="1080">1080p</option><option value="720">720p</option></select></div>
     <div class="f"><span>มุมกล้อง</span><div class="seg" role="group" aria-label="มุมกล้อง"><button data-rot="0">0°</button><button data-rot="90">90°</button><button data-rot="180">180°</button><button data-rot="270">270°</button></div></div>
     <div class="f"><span>กลับภาพซ้ายขวา<small>ใช้เมื่อตัวหนังสือในภาพกลับด้าน</small></span><button data-tog="flip" class="sw">ปิด</button></div>
-    <p class="s">ซูม โฟกัส และแสงของกล้อง อยู่ในแผง “ปรับแต่งด่วน” ใต้ภาพกล้อง</p>
+    <h3 id="s-adj">ปรับภาพกล้อง</h3>
+    <div id="adj" class="s">เปิดกล้องก่อน จึงจะเห็นค่าที่ปรับได้</div>
     <h3>การสแกน</h3>
     <div class="f"><span>รหัสต้องยาวอย่างน้อย<small>ตัวอักษรและตัวเลขรวมกัน</small></span><input data-set="minlen" type="number" min="4" max="40" style="width:6em"></div>
     <div class="f"><span>เลือกเฟรมที่คมที่สุดก่อนถ่าย<small>ช้าขึ้นราว 0.4 วินาที แต่ภาพเบลอน้อยลง</small></span><button data-tog="sharp" class="sw">เปิด</button></div>
@@ -309,7 +296,7 @@ async function openCam(){
   }catch(e){stopStream();camUi();toast('เปิดกล้องไม่ได้: '+e.message,true)}}
 function stopStream(){if(S.stream)S.stream.getTracks().forEach(t=>t.stop());S.stream=null;video.srcObject=null}
 function camUi(){const on=!!S.stream;$('stage').hidden=!on;$('idle').style.display=on?'none':'grid';$('bCam').textContent=on?'ปิดกล้อง':'เปิดกล้อง';$('bCam').className=on?'':'pri';
-  $('bPause').disabled=$('bShot').disabled=!on;if(!on){$('read').hidden=true;$('adj').className='s';$('adj').textContent='ซูม โฟกัส และแสง จะขึ้นที่นี่เมื่อเปิดกล้อง ถ้ากล้องรุ่นนั้นเปิดให้ปรับ'}hud();info()}
+  $('bPause').disabled=$('bShot').disabled=!on;if(!on){$('read').hidden=true;$('adj').className='s';$('adj').textContent='เปิดกล้องก่อน จึงจะเห็นค่าที่ปรับได้'}hud();info()}
 function hud(){const m=$('mode');m.className=!S.stream?'':S.paused?'pause':'on';m.textContent=!S.stream?'กล้องปิด':S.paused?'หยุดสแกนชั่วคราว':'กำลังสแกน';
   $('bPause').setAttribute('aria-pressed',S.paused);$('bPause').textContent=S.paused?'สแกนต่อ':'หยุดสแกน';$('stage').classList.toggle('paused',S.paused)}
 $('bCam').onclick=()=>{if(S.stream){stopStream();camUi()}else openCam()};
@@ -338,7 +325,7 @@ function buildAdj(){const t=track(),box=$('adj');if(!t||!t.getCapabilities){box.
   if(cap.focusMode&&cap.focusMode.includes('manual')&&cap.focusMode.length>1)h+=`<div class="f"><span>โฟกัส</span><select data-adj="focusMode"><option value="continuous">อัตโนมัติ</option><option value="manual">ปรับเอง</option></select></div>`;
   for(const[k,n]of ADJ){const c=cap[k];if(c&&c.max>c.min)h+=`<div class="f"><span>${n} <small data-v="${k}"></small></span><input type="range" data-adj="${k}" min="${c.min}" max="${c.max}" step="${c.step||((c.max-c.min)/100)}"></div>`}
   if(cap.torch)h+=`<div class="f"><span>ไฟฉายของกล้อง</span><button data-adj="torch" aria-pressed="false">ปิด</button></div>`;
-  box.className=h?'':'s';box.innerHTML=h?`<div class="qg">${h}</div><button id="adjReset" style="margin-top:8px">คืนค่ากล้องเริ่มต้น</button>`:'กล้องนี้ไม่เปิดให้ปรับซูม โฟกัส หรือแสงผ่านเบราว์เซอร์ ปรับได้จากโปรแกรมของกล้องเอง';
+  box.className=h?'':'s';box.innerHTML=h?`${h}<button id="adjReset" style="margin-top:8px">คืนค่ากล้องเริ่มต้น</button>`:'กล้องนี้ไม่เปิดให้ปรับซูม โฟกัส หรือแสงผ่านเบราว์เซอร์ ปรับได้จากโปรแกรมของกล้องเอง';
   const all={...cur,...saved};
   box.querySelectorAll('[data-adj]').forEach(el=>{const k=el.dataset.adj,v=all[k];
     if(el.tagName=='BUTTON'){el.setAttribute('aria-pressed',!!v);el.textContent=v?'เปิด':'ปิด';el.onclick=()=>{const nv=el.getAttribute('aria-pressed')!='true';el.setAttribute('aria-pressed',nv);el.textContent=nv?'เปิด':'ปิด';applyAdj({torch:nv});save(k,nv)}}
@@ -411,7 +398,8 @@ function capture(code,pos,c,manual){const name=safeName(code);
   const it={id:++S.seq,code,name,time:new Date(),canvas:c,pos,manual,w:c.width,h:c.height,thumb:thumbOf(c),status:'proc',msg:'รอคิวประมวลผล'};
   for(const x of S.items)if(keyOf(x.name)==keyOf(name))x.dead=true;S.items=S.items.filter(x=>!x.dead);S.queue=S.queue.filter(x=>!x.dead);   // รหัสซ้ำ: เหลือเฉพาะภาพครั้งล่าสุด
   S.items.unshift(it);while(S.items.length>40){const i=S.items.findLastIndex(x=>x.status=='ok');if(i<0)break;S.items.splice(i,1)}
-  S.queue.push(it);render();info();pump()}
+  S.queue.push(it);render();info();
+  setTimeout(()=>{if(!it.canvas)return;try{it.R=findLabel(c,pos);it.q=qOrder(it.R,pos)[0];it.lthumb=thumbOf(renderCrop(c,it.R,it.q,1200),480);render()}catch{}pump()},0)}   // ครอปฉลากทันทีหลังถ่าย ไม่ต้องรอ OCR หรือคิว
 async function pump(){if(S.busy)return;S.busy=true;while(S.queue.length){const it=S.queue.shift();info();try{await processItem(it)}catch(e){fail(it,e)}}S.busy=false;info()}
 
 /* ---------- หาขอบฉลากแล้วหมุนให้ตั้งตรง ---------- */
@@ -453,8 +441,9 @@ async function ocr(c,thai,max=1600){initOcr();const w=await timeout(thai&&S.thai
   const s=Math.min(1,max/Math.max(c.width,c.height)),o=s<1?mk(c.width*s,c.height*s):c;if(s<1)o.getContext('2d').drawImage(c,0,0,o.width,o.height);
   const r=await timeout(w.recognize(o).catch(()=>null),60000);return r&&r.data}
 const ocrScore=d=>d?(d.confidence||0)*Math.min(1,((d.text||'').match(/[A-Za-z0-9]{3,}/g)||[]).length/8):0;
+const qOrder=(R,pos)=>{const qs=[0,1,2,3];if(pos.ang!=null)qs.sort((a,b)=>Math.abs(wrapA(pos.ang-R.ang-a*Math.PI/2))-Math.abs(wrapA(pos.ang-R.ang-b*Math.PI/2)));return qs};
 async function upright(src,R,pos){                                    // เลือกทิศที่อ่านตัวหนังสือได้ดีที่สุด เริ่มจากทิศของบาร์โค้ด
-  const qs=[0,1,2,3];if(pos.ang!=null)qs.sort((a,b)=>Math.abs(wrapA(pos.ang-R.ang-a*Math.PI/2))-Math.abs(wrapA(pos.ang-R.ang-b*Math.PI/2)));
+  const qs=qOrder(R,pos);
   if(!window.Tesseract)return{q:qs[0],why:'ทิศจากบาร์โค้ด'};let best={q:qs[0],s:-1,d:null};
   for(const q of qs){const d=await ocr(renderCrop(src,R,q,1000),false,1000);if(!d)break;const s=ocrScore(d);if(s>best.s)best={q,s,d};if(s>=55)break}
   return{q:best.q,why:best.s>=0?'ทิศจากการอ่านตัวหนังสือ':'ทิศจากบาร์โค้ด'}}
@@ -491,20 +480,21 @@ function classify(text,code){let P=prep(text);const C=code.toUpperCase(),out={pl
 
 /* ---------- ประมวลผลหนึ่งชิ้น ---------- */
 function stamped(c,it){const fs=Math.max(16,Math.round(Math.max(c.width,c.height)/70)),pd=Math.round(fs*.55),lh=fs*1.3,
-  l=[`${dstr(it.time)} ${tstr(it.time)}  ·  ${it.name}`,`${it.plat} / ${it.car}${it.manual?'  ·  ถ่ายเอง':''}  ·  ParcelScan v1.13.0`],h=Math.round(l.length*lh+pd*2),o=mk(c.width,c.height+h),x=o.getContext('2d');
+  l=[`${dstr(it.time)} ${tstr(it.time)}  ·  ${it.name}`,`${it.plat} / ${it.car}${it.manual?'  ·  ถ่ายเอง':''}  ·  ParcelScan v1.14.0`],h=Math.round(l.length*lh+pd*2),o=mk(c.width,c.height+h),x=o.getContext('2d');
   x.drawImage(c,0,0);x.fillStyle='#111';x.fillRect(0,c.height,o.width,h);x.fillStyle='#fff';x.font=`600 ${fs}px Inter,"Noto Sans Thai",sans-serif`;x.textBaseline='top';
   l.forEach((s,i)=>x.fillText(s,pd,c.height+pd+i*lh,o.width-pd*2));return o}
 const toJpg=c=>new Promise((res,rej)=>c.toBlob(b=>b?res(b):rej(new Error('สร้างไฟล์ JPG ไม่ได้')),'image/jpeg',+S.qual));
 async function processItem(it){if(it.dead)return;it.status='proc';const src=it.canvas,step=m=>{it.msg=m;render()};
-  step('กำลังหาขอบฉลาก…');const R=findLabel(src,it.pos);
-  step('กำลังหมุนฉลากให้ตั้งตรง…');const U=await upright(src,R,it.pos);let lab=renderCrop(src,R,U.q,2400);
+  const R=it.R||findLabel(src,it.pos);
+  step('กำลังตรวจทิศฉลาก…');const U=await upright(src,R,it.pos);let lab=renderCrop(src,R,U.q,2400);
+  if(U.q!==it.q){it.q=U.q;it.lthumb=thumbOf(lab,480);render()}   // OCR พบว่าทิศเดิมผิด: หมุนรูปตัวอย่างใหม่
   step('กำลังอ่านฉลาก…');let d=await ocr(lab,true),text=d?d.text:'',k=classify(text,it.code);
   if((!k.plat||!k.car)&&!R.ok){const d2=await ocr(src,true,2000);if(d2){text+='\n'+d2.text;k=classify(text,it.code)}}
   if(it.dead)return;
   const old=S.index.get(keyOf(it.name));it.old=old||null;if(old)it.name=old.name;it.date=old?old.date:dstr(it.time);
   it.plat=safeName(k.plat||(old&&old.plat!=WAIT?old.plat:WAIT));it.car=safeName(k.car||(old&&old.car!=WAIT?old.car:WAIT));
   it.why=[R.ok?'พบขอบฉลาก':'ไม่พบขอบฉลาก ใช้ภาพเต็ม',U.why,...(k.why.length?k.why:['ไม่พบคำที่บอกแพลตฟอร์มหรือขนส่ง'])].join(' · ');
-  it.text=text.trim();it.lthumb=thumbOf(lab,360);
+  it.text=text.trim();
   const main=S.smode=='label'?lab:src;it.blob=await toJpg(S.stamp?stamped(main,it):main);it.lblob=S.smode=='both'?await toJpg(S.stamp?stamped(lab,it):lab):null;
   it.canvas=null;await save(it)}
 
@@ -540,7 +530,7 @@ async function deleteEntry(e){await rmFile(partsOf(e),e.name+'.jpg');if(e.label)
 /* ---------- แสดงผล ---------- */
 const stHtml=it=>`<span class="st ${it.status}">${esc(it.status=='fail'?'บันทึกไม่สำเร็จ':it.msg)}</span>`;
 function render(){const a=S.items[0];
-  $('lastbody').className='';$('lastbody').innerHTML=a?`<div class="pair"><img src="${a.thumb}" alt="ภาพเต็ม" data-open="${a.id}"><img src="${a.lthumb||a.thumb}" alt="ฉลาก" data-open="${a.id}" data-lab="1" style="${a.lthumb?'':'opacity:.35'}"></div>
+  $('lastbody').className='';$('lastbody').innerHTML=a?`<div class="pair"><img src="${a.lthumb||a.thumb}" alt="ฉลากตั้งตรง" data-open="${a.id}" data-lab="${a.lthumb?1:''}"><img src="${a.thumb}" alt="ภาพเต็ม" data-open="${a.id}"></div>
     <div class="code" style="margin-top:8px">${esc(a.name)}</div><div style="margin:4px 0">${stHtml(a)}</div>
     <div class="s">${a.path?esc(a.path):a.status=='fail'?esc(a.msg):'รูปตัวอย่าง ยังไม่ได้บันทึก'}</div>${a.why?`<div class="s">${esc(a.why)}</div>`:''}<div class="s">${a.w} × ${a.h} พิกเซล · ${tstr(a.time)}</div>
     ${a.status=='fail'?`<button class="warn" data-retry="${a.id}" style="margin-top:8px">บันทึกอีกครั้ง</button>`:a.status=='wait'?`<button data-open="${a.id}" style="margin-top:8px">ตรวจและเลือกหมวด</button>`:''}`:'ยังไม่มีภาพ';
@@ -596,6 +586,7 @@ $('dclose').onclick=()=>$('dlg').close();$('dlg').addEventListener('click',e=>{i
 $('dlg').addEventListener('close',()=>setImg(''));
 
 /* ---------- ตั้งค่า ---------- */
+$('bAdj').onclick=()=>openSet('s-adj');
 function openSet(sec){$('set').showModal();if(sec)$(sec).scrollIntoView({block:'start'})}
 $('bSet').onclick=()=>openSet();$('sclose').onclick=()=>$('set').close();$('set').addEventListener('click',e=>{if(e.target==$('set'))$('set').close()});
 /* ค่าเดียวกันมีทั้งในแผงปรับแต่งด่วนและหน้าตั้งค่า: ผูกด้วย data-tog / data-set แล้วซิงก์ทุกจุด */
@@ -604,7 +595,7 @@ function syncTogs(){document.querySelectorAll('[data-tog]').forEach(b=>{const v=
 document.addEventListener('click',e=>{const b=e.target.closest('[data-tog]');if(!b)return;const k=b.dataset.tog;S[k]=!S[k];ls.set(k,S[k]);syncTogs();if(TOG[k])TOG[k](S[k])});
 const SET={dev:()=>openCam(),res:()=>{if(S.stream)openCam()},minlen:v=>cl(Math.round(+v)||8,4,40),qual:v=>+v};
 function syncSets(){document.querySelectorAll('[data-set]').forEach(el=>{const k=el.dataset.set;if(k!='dev'&&document.activeElement!==el)el.value=String(S[k])})}
-document.addEventListener('change',e=>{const el=e.target.closest('[data-set]');if(!el)return;const k=el.dataset.set;let v=el.value;if(k=='minlen'||k=='qual')v=SET[k](v);S[k]=v;ls.set(k,v);
+document.addEventListener('change',e=>{const el=e.target.closest('[data-set]');if(!el)return;const k=el.dataset.set;let v=el.value;if(k=='minlen'||k=='qual')v=SET[k](v);S[k]=v;ls.set(k,v);el.value=String(v);
   if(k=='dev')document.querySelectorAll('[data-set=dev]').forEach(s=>s.value=v);syncSets();if(k=='dev'||k=='res')SET[k]()});
 syncTogs();syncSets();
 const RT={text:'ข้อความบนฉลาก',prefix:'รหัสขึ้นต้นด้วย',pattern:'รูปแบบรหัส'};
@@ -621,7 +612,7 @@ $('rtest').oninput=testRules;
 $('builtin').innerHTML=BUILT.map(r=>`<li>${esc(RT[r.t])} “${esc(r.p)}” → ${esc([r.plat,r.car].filter(Boolean).join(' / '))}</li>`).join('');
 async function loadSettingsFile(){try{const f=await(await S.root.getFileHandle(SETF)).getFile(),j=JSON.parse(await f.text());if(Array.isArray(j.rules)){S.rules=j.rules.filter(r=>r&&RT[r.t]).map(r=>({t:r.t,p:String(r.p||''),plat:String(r.plat||''),car:String(r.car||'')}));ls.set('rules',S.rules);renderRules()}}
   catch(e){if(S.rules.length)saveSettingsFile()}}
-async function saveSettingsFile(){if(!S.root)return;try{const fh=await S.root.getFileHandle(SETF,{create:true}),w=await fh.createWritable();await w.write(JSON.stringify({app:'ParcelScan',version:'1.13.0',rules:S.rules},null,2));await w.close()}catch{}}
+async function saveSettingsFile(){if(!S.root)return;try{const fh=await S.root.getFileHandle(SETF,{create:true}),w=await fh.createWritable();await w.write(JSON.stringify({app:'ParcelScan',version:'1.14.0',rules:S.rules},null,2));await w.close()}catch{}}
 renderRules();fillLists();
 
 /* ---------- ปุ่มลัด ---------- */
