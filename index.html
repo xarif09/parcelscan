@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ParcelScan v1.12.0</title>
+<title>ParcelScan v1.13.0</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600&family=Inter:wght@400;600&family=Noto+Sans+Thai:wght@400;600&display=swap" rel="stylesheet">
 <style>
 /* VOICE: เครื่องมือหน้างาน อ่านเร็ว ไม่มีของตกแต่ง
    IDEA: แผงควบคุมห้องแพ็กของ — จอกล้องใหญ่ แถบเครื่องมือติดใต้กล้อง แถบข้อมูลบางเรียงข้าง
    PICTURE: ภาพกล้องสดพร้อมกรอบสีฟ้า คือภาพหลักของหน้า
-   COLOUR/TYPE: เหล็ก #d5dbe0 ดำ ขาว แดงเตือน #e8251a · Inter Tight + Inter + Noto Sans Thai
-   LAYOUT: กล้อง ~62% ซ้าย แถบล่าสุด/สรุป/ค้นหาเรียงขวา รายการภาพล่าสุดเต็มกว้างด้านล่าง */
-:root{color-scheme:light dark;--bg:light-dark(#d5dbe0,#16191c);--panel:light-dark(#fff,#20252a);--ink:light-dark(#0c0e10,#f1f3f5);--mute:light-dark(#4d5761,#a3adb7);--line:light-dark(#b3bcc4,#394149);--red:#e8251a;--blue:#2aa8ff;--ok:light-dark(#0b7a3b,#4fd08a);--amber:light-dark(#8a5a00,#f2b84b)}
+   COLOUR/TYPE: ขาว เทา ดำ และฟ้า #1677ff เป็นสีเดียวที่บอกสถานะกดอยู่/ทำงาน แดงใช้เฉพาะข้อผิดพลาด · Inter Tight + Inter + Noto Sans Thai
+   LAYOUT: กล้องกับแผงปรับแต่งด่วนซ้าย แถบล่าสุด/สรุป/ค้นหาเรียงขวา รายการภาพล่าสุดเต็มกว้างด้านล่าง */
+:root{color-scheme:light dark;--bg:light-dark(#eef1f4,#111316);--panel:light-dark(#fff,#1b1e22);--ink:light-dark(#111418,#f1f3f5);--mute:light-dark(#5f6873,#9aa3ad);--line:light-dark(#d3d8de,#33383f);--soft:light-dark(#f5f7f9,#24282d);--red:#e5342b;--blue:light-dark(#1677ff,#4b9dff);--blue-soft:light-dark(#e8f1ff,#16263d);--ok:var(--blue);--amber:var(--mute)}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,"Noto Sans Thai",system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:"Inter Tight","Noto Sans Thai",sans-serif;font-weight:600;margin:0;line-height:1.15}
@@ -19,11 +19,12 @@ h1{font-size:22px}h2{font-size:17px;margin-bottom:10px}h3{font-size:15px;margin:
 small,.s{font-size:13px;color:var(--mute)}
 button,select,input{font:inherit;color:inherit}
 button,select{min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:6px;background:var(--panel);cursor:pointer;white-space:nowrap}
-input[type=text],input[type=search],input[type=number],input:not([type]){min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:6px;background:var(--bg);font-size:16px;width:100%}
+input[type=text],input[type=search],input[type=number],input:not([type]){min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:6px;background:var(--soft);font-size:16px;width:100%}
+input[type=range]{accent-color:var(--blue)}input[type=checkbox]{accent-color:var(--blue)}
 button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:1px}
-button.pri{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600}
+button.pri{background:var(--blue);color:#fff;border-color:var(--blue);font-weight:600}
 button.warn{background:var(--red);color:#fff;border-color:var(--red);font-weight:600}
-button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button[aria-pressed=true]{background:var(--blue);color:#fff;border-color:var(--blue)}
 button:disabled{opacity:.45;cursor:default}
 button svg{width:20px;height:20px;vertical-align:-4px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 button.ic{padding:0 11px}
@@ -39,10 +40,10 @@ main{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:12px;
 #stage{position:relative;aspect-ratio:var(--ar,1.7778);width:min(100%,calc(70vh*var(--ar,1.7778)));touch-action:none;cursor:crosshair;overflow:hidden}
 #camwrap:fullscreen #stage{width:min(100vw,calc((100vh - 70px)*var(--ar,1.7778)))}
 #view{position:absolute;left:50%;top:50%;width:100%;height:100%;object-fit:fill;pointer-events:none}
-#zone{position:absolute;border:3px solid var(--blue);box-shadow:0 0 0 9999px rgba(0,0,0,.28);cursor:move}
+#zone{position:absolute;border:3px solid #2f8cff;box-shadow:0 0 0 9999px rgba(0,0,0,.28);cursor:move}
 #zone.hit{border-color:#fff}
-.paused #zone{border-style:dashed;border-color:#f2b84b}
-#zone i{position:absolute;width:22px;height:22px;background:var(--blue);border:2px solid #fff;border-radius:50%}
+.paused #zone{border-style:dashed;border-color:#c9ced4}
+#zone i{position:absolute;width:22px;height:22px;background:#2f8cff;border:2px solid #fff;border-radius:50%}
 #zone i[data-c=nw]{left:-12px;top:-12px;cursor:nwse-resize}#zone i[data-c=ne]{right:-12px;top:-12px;cursor:nesw-resize}
 #zone i[data-c=sw]{left:-12px;bottom:-12px;cursor:nesw-resize}#zone i[data-c=se]{right:-12px;bottom:-12px;cursor:nwse-resize}
 #flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
@@ -52,11 +53,10 @@ main{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:12px;
 #idle ol{margin:0;padding-left:1.3em;font-size:17px;line-height:1.9}
 #hud{position:absolute;left:10px;top:10px;right:10px;display:flex;gap:8px;flex-wrap:wrap;pointer-events:none}
 #hud span{background:rgba(0,0,0,.72);color:#fff;padding:4px 10px;border-radius:4px;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
-#mode.on{background:#0b7a3b}#mode.pause{background:#8a5a00}
-#tools{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px;background:#111417;border-top:1px solid #2c3238}
-#tools button{background:#22282e;color:#f1f3f5;border-color:#3a434b}
-#tools button.pri{background:#f1f3f5;color:#0c0e10;border-color:#f1f3f5}
-#tools button[aria-pressed=true]{background:#f2b84b;color:#0c0e10;border-color:#f2b84b}
+#mode.on{background:#1677ff}#mode.pause{background:#5f6873}
+#tools{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px;background:#16191c;border-top:1px solid #2a2f35}
+#tools button{background:#24292e;color:#f1f3f5;border-color:#3a4047}
+#tools button.pri,#tools button[aria-pressed=true]{background:#1677ff;color:#fff;border-color:#1677ff}
 #tools .sep{flex:1}
 #rotv{color:#cfd6dc;font-size:14px;min-width:3.2em;text-align:center;font-variant-numeric:tabular-nums}
 .side{display:grid;gap:12px;align-content:start}
@@ -64,19 +64,19 @@ main{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:12px;
 .pair img,#lastimg{width:100%;aspect-ratio:4/3;object-fit:contain;background:#000;border-radius:6px;display:block;cursor:zoom-in}
 .code{font-weight:600;font-size:19px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
 .st{display:inline-block;padding:2px 9px;border-radius:99px;font-size:13px;font-weight:600;border:1px solid currentColor;white-space:nowrap}
-.st.ok{color:var(--ok)}.st.fail{color:var(--red)}.st.proc{color:var(--mute)}.st.wait{color:var(--amber)}
+.st.ok{color:var(--blue)}.st.fail{color:var(--red)}.st.proc{color:var(--mute)}.st.wait{color:var(--ink);border-style:dashed}
 .big{font:600 clamp(34px,5vw,48px)/1 "Inter Tight",sans-serif;font-variant-numeric:tabular-nums}
 .row{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr) 3ch;gap:8px;align-items:center;padding:3px 0;font-size:15px}
 .row b{font-weight:600}.row.sub{font-size:13px;color:var(--mute)}.row.sub span:first-child{padding-left:1em}
 .row .n{text-align:right;font-variant-numeric:tabular-nums}
-.tr{height:8px;background:var(--bg);border-radius:4px;overflow:hidden}.tr i{display:block;height:100%;background:var(--ink)}.sub .tr i{background:var(--mute)}
+.tr{height:8px;background:var(--soft);border-radius:4px;overflow:hidden}.tr i{display:block;height:100%;background:var(--blue)}.sub .tr i{background:var(--mute)}
 .chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.chips button{min-height:36px;padding:0 12px;border-radius:99px}
 #hits{list-style:none;margin:8px 0 0;padding:0;max-height:300px;overflow:auto}
 #hits button{width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:8px 2px;min-height:48px;background:none;white-space:normal}
 #hits button span{display:block}
 #recent{grid-column:1/-1}
 #list{display:flex;gap:10px;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x proximity}
-.it{flex:none;width:176px;scroll-snap-align:start;border:1px solid var(--line);border-radius:6px;padding:6px;background:var(--bg)}
+.it{flex:none;width:176px;scroll-snap-align:start;border:1px solid var(--line);border-radius:6px;padding:6px;background:var(--soft)}
 .it img{width:100%;aspect-ratio:4/3;object-fit:contain;background:#000;border-radius:4px;display:block;cursor:zoom-in}
 .it .c{font-weight:600;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:4px}
 .it button{min-height:36px;width:100%;margin-top:4px}
@@ -89,7 +89,8 @@ dialog::backdrop{background:rgba(0,0,0,.72)}
 #dlg aside .s{color:#a3adb7}
 #dlg button,#dlg input{background:#22282e;color:#f1f3f5;border-color:#3a434b}
 #dlg button.warn{background:var(--red);border-color:var(--red)}
-#dlg button[aria-pressed=true]{background:#f1f3f5;color:#0c0e10}
+#dlg button[aria-pressed=true]{background:#1677ff;color:#fff;border-color:#1677ff}
+#dlg button.pri{background:#1677ff;border-color:#1677ff}
 #dlg label{display:grid;gap:4px;font-size:14px}
 .nav{display:flex;gap:6px}.nav button{flex:1}
 #set{position:fixed;inset:0 0 0 auto;margin:0;height:100vh;max-height:100vh;width:min(520px,100vw);overflow:auto;padding:0}
@@ -109,6 +110,12 @@ dialog::backdrop{background:rgba(0,0,0,.72)}
 #ask p{margin:6px 0 12px}#ask .btns{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}
 #toast{position:fixed;left:50%;bottom:18px;translate:-50% 0;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:6px;max-width:92vw;display:none;z-index:9}
 #toast.err{background:var(--red);color:#fff}
+#quick{margin-top:12px}
+#quick .qg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:10px 12px}
+#quick label{display:grid;gap:4px;font-size:13px;color:var(--mute)}#quick label select,#quick label input{color:var(--ink)}
+.togs{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}.togs button{min-height:40px;border-radius:99px}
+#adj .f{border-color:var(--line)}#adj{margin-top:12px}
+#quick h2{display:flex;gap:8px;align-items:baseline}#quick h2 small{font-weight:400}
 kbd{font:12px Inter,sans-serif;border:1px solid var(--line);border-radius:4px;padding:0 5px}
 @media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}#dlg .vw{grid-template-columns:minmax(0,1fr)}#dimg{height:60vh}#dlg aside{border:0}}
 @media(max-width:600px){.rule{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px}.rule select{grid-column:1/-1}.rhead{display:none}#builtin{columns:1}}
@@ -116,7 +123,7 @@ kbd{font:12px Inter,sans-serif;border:1px solid var(--line);border-radius:4px;pa
 </head>
 <body>
 <header>
-  <h1>ParcelScan <small>v1.12.0</small></h1>
+  <h1>ParcelScan <small>v1.13.0</small></h1>
   <div class="sp"><span class="s">โฟลเดอร์หลัก</span> <span id="folder">ยังไม่ได้เลือก</span></div>
   <button id="bResume" hidden></button>
   <button id="bFolder">เลือกโฟลเดอร์หลัก</button>
@@ -137,13 +144,23 @@ kbd{font:12px Inter,sans-serif;border:1px solid var(--line);border-radius:4px;pa
         <button id="bRotL" class="ic" aria-label="หมุนซ้าย 90 องศา" title="หมุนซ้าย"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></button>
         <span id="rotv">0°</span>
         <button id="bRotR" class="ic" aria-label="หมุนขวา 90 องศา" title="หมุนขวา ปุ่มลัด R"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></button>
-        <button id="bFlip" aria-pressed="false" title="กลับภาพซ้ายขวา">กลับด้าน</button>
+        <button data-tog="flip" aria-pressed="false" title="กลับภาพซ้ายขวา">กลับด้าน</button>
         <span class="sep"></span>
-        <button id="bAdj">ปรับภาพกล้อง</button>
         <button id="bFull" title="ปุ่มลัด F">เต็มจอ</button>
       </div>
     </div>
     <p class="s" id="info">ความละเอียดกล้อง — · OCR ยังไม่เริ่ม · ปุ่มลัด <kbd>Space</kbd> หยุด/สแกนต่อ <kbd>M</kbd> ถ่ายเอง <kbd>R</kbd> หมุน <kbd>F</kbd> เต็มจอ</p>
+    <section class="p" id="quick">
+      <h2>ปรับแต่งด่วน <small class="s">เปลี่ยนแล้วมีผลทันที</small></h2>
+      <div class="qg">
+        <label>กล้องที่ใช้<select data-set="dev"><option value="">กล้องเริ่มต้น</option></select></label>
+        <label>ความละเอียด<select data-set="res"><option value="max">ละเอียดสูงสุด</option><option value="1080">1080p</option><option value="720">720p</option></select></label>
+        <label>ไฟล์ที่บันทึก<select data-set="smode"><option value="both">ภาพเต็ม + ฉลากตั้งตรง</option><option value="full">ภาพเต็มอย่างเดียว</option><option value="label">ฉลากตั้งตรงอย่างเดียว</option></select></label>
+        <label>รหัสยาวอย่างน้อย (ตัว)<input data-set="minlen" type="number" min="4" max="40"></label>
+      </div>
+      <div class="togs" role="group" aria-label="เปิดปิดฟังก์ชัน"><button data-tog="stamp">ประทับเวลาใต้ภาพ</button><button data-tog="sound">เสียงแจ้งเตือน</button><button data-tog="sharp">เลือกเฟรมคมที่สุด</button><button data-tog="thai">อ่านภาษาไทย</button><button data-tog="flip">กลับภาพซ้ายขวา</button></div>
+      <div id="adj" class="s">ซูม โฟกัส และแสง จะขึ้นที่นี่เมื่อเปิดกล้อง ถ้ากล้องรุ่นนั้นเปิดให้ปรับ</div>
+    </section>
   </section>
   <div class="side">
     <section class="p" id="last">
@@ -189,22 +206,21 @@ kbd{font:12px Inter,sans-serif;border:1px solid var(--line);border-radius:4px;pa
   <header><h2 style="margin:0;flex:1">ตั้งค่า</h2><button id="sclose">ปิด</button></header>
   <div class="body">
     <h3 id="s-cam">กล้อง</h3>
-    <div class="f"><span>กล้องที่ใช้</span><select id="dev" aria-label="กล้อง"><option value="">กล้องเริ่มต้น</option></select></div>
-    <div class="f"><span>ความละเอียด<small>ถ้าภาพกระตุกให้ลดเป็น 1080p</small></span><select id="res"><option value="max">ละเอียดสูงสุด</option><option value="1080">1080p</option><option value="720">720p</option></select></div>
+    <div class="f"><span>กล้องที่ใช้</span><select data-set="dev" aria-label="กล้อง"><option value="">กล้องเริ่มต้น</option></select></div>
+    <div class="f"><span>ความละเอียด<small>ถ้าภาพกระตุกให้ลดเป็น 1080p</small></span><select data-set="res"><option value="max">ละเอียดสูงสุด</option><option value="1080">1080p</option><option value="720">720p</option></select></div>
     <div class="f"><span>มุมกล้อง</span><div class="seg" role="group" aria-label="มุมกล้อง"><button data-rot="0">0°</button><button data-rot="90">90°</button><button data-rot="180">180°</button><button data-rot="270">270°</button></div></div>
-    <div class="f"><span>กลับภาพซ้ายขวา<small>ใช้เมื่อตัวหนังสือในภาพกลับด้าน</small></span><button id="tFlip" aria-pressed="false">ปิด</button></div>
-    <h3 id="s-adj">ปรับภาพกล้อง</h3>
-    <div id="adj" class="s">เปิดกล้องก่อน จึงจะเห็นค่าที่ปรับได้</div>
+    <div class="f"><span>กลับภาพซ้ายขวา<small>ใช้เมื่อตัวหนังสือในภาพกลับด้าน</small></span><button data-tog="flip" class="sw">ปิด</button></div>
+    <p class="s">ซูม โฟกัส และแสงของกล้อง อยู่ในแผง “ปรับแต่งด่วน” ใต้ภาพกล้อง</p>
     <h3>การสแกน</h3>
-    <div class="f"><span>รหัสต้องยาวอย่างน้อย<small>ตัวอักษรและตัวเลขรวมกัน</small></span><input id="minlen" type="number" min="4" max="40" style="width:6em"></div>
-    <div class="f"><span>เลือกเฟรมที่คมที่สุดก่อนถ่าย<small>ช้าขึ้นราว 0.4 วินาที แต่ภาพเบลอน้อยลง</small></span><button id="tSharp" aria-pressed="true">เปิด</button></div>
+    <div class="f"><span>รหัสต้องยาวอย่างน้อย<small>ตัวอักษรและตัวเลขรวมกัน</small></span><input data-set="minlen" type="number" min="4" max="40" style="width:6em"></div>
+    <div class="f"><span>เลือกเฟรมที่คมที่สุดก่อนถ่าย<small>ช้าขึ้นราว 0.4 วินาที แต่ภาพเบลอน้อยลง</small></span><button data-tog="sharp" class="sw">เปิด</button></div>
     <h3>การบันทึก</h3>
-    <div class="f"><span>ไฟล์ที่บันทึก</span><select id="smode"><option value="both">ภาพเต็ม + ฉลากตั้งตรง</option><option value="full">ภาพเต็มอย่างเดียว</option><option value="label">ฉลากตั้งตรงอย่างเดียว</option></select></div>
-    <div class="f"><span>ประทับเวลาใต้ภาพ<small>เพิ่มแถบข้อมูลต่อท้ายภาพ ไม่บังเนื้อภาพ</small></span><button id="tStamp" aria-pressed="true">เปิด</button></div>
-    <div class="f"><span>คุณภาพ JPG</span><select id="qual"><option value="0.92">สูง</option><option value="0.85">กลาง (ไฟล์เล็กลง)</option></select></div>
-    <div class="f"><span>เสียงแจ้งเตือน</span><button id="tSound" aria-pressed="true">เปิด</button></div>
+    <div class="f"><span>ไฟล์ที่บันทึก</span><select data-set="smode"><option value="both">ภาพเต็ม + ฉลากตั้งตรง</option><option value="full">ภาพเต็มอย่างเดียว</option><option value="label">ฉลากตั้งตรงอย่างเดียว</option></select></div>
+    <div class="f"><span>ประทับเวลาใต้ภาพ<small>เพิ่มแถบข้อมูลต่อท้ายภาพ ไม่บังเนื้อภาพ</small></span><button data-tog="stamp" class="sw">เปิด</button></div>
+    <div class="f"><span>คุณภาพ JPG</span><select data-set="qual"><option value="0.92">สูง</option><option value="0.85">กลาง (ไฟล์เล็กลง)</option></select></div>
+    <div class="f"><span>เสียงแจ้งเตือน</span><button data-tog="sound" class="sw">เปิด</button></div>
     <h3 id="s-rules">คัดแยกขนส่ง</h3>
-    <div class="f"><span>อ่านภาษาไทยบนฉลาก<small>แม่นขึ้นกับฉลากภาษาไทย แต่ช้าลงเล็กน้อย</small></span><button id="tThai" aria-pressed="true">เปิด</button></div>
+    <div class="f"><span>อ่านภาษาไทยบนฉลาก<small>แม่นขึ้นกับฉลากภาษาไทย แต่ช้าลงเล็กน้อย</small></span><button data-tog="thai" class="sw">เปิด</button></div>
     <p class="s">กฎของคุณตรวจก่อนกฎในตัว ใส่แพลตฟอร์มหรือขนส่งอย่างใดอย่างหนึ่งก็ได้ รูปแบบรหัส: <b>#</b> = ตัวเลข <b>@</b> = ตัวอักษร <b>*</b> = อะไรก็ได้ เช่น <code>TH##########@</code></p>
     <div class="rule rhead"><span>ตรวจจาก</span><span>ข้อความ</span><span>แพลตฟอร์ม</span><span>ขนส่ง</span><span></span></div>
     <div class="rules" id="rules"></div>
@@ -293,17 +309,15 @@ async function openCam(){
   }catch(e){stopStream();camUi();toast('เปิดกล้องไม่ได้: '+e.message,true)}}
 function stopStream(){if(S.stream)S.stream.getTracks().forEach(t=>t.stop());S.stream=null;video.srcObject=null}
 function camUi(){const on=!!S.stream;$('stage').hidden=!on;$('idle').style.display=on?'none':'grid';$('bCam').textContent=on?'ปิดกล้อง':'เปิดกล้อง';$('bCam').className=on?'':'pri';
-  $('bPause').disabled=$('bShot').disabled=!on;if(!on){$('read').hidden=true;$('adj').textContent='เปิดกล้องก่อน จึงจะเห็นค่าที่ปรับได้'}hud();info()}
+  $('bPause').disabled=$('bShot').disabled=!on;if(!on){$('read').hidden=true;$('adj').className='s';$('adj').textContent='ซูม โฟกัส และแสง จะขึ้นที่นี่เมื่อเปิดกล้อง ถ้ากล้องรุ่นนั้นเปิดให้ปรับ'}hud();info()}
 function hud(){const m=$('mode');m.className=!S.stream?'':S.paused?'pause':'on';m.textContent=!S.stream?'กล้องปิด':S.paused?'หยุดสแกนชั่วคราว':'กำลังสแกน';
   $('bPause').setAttribute('aria-pressed',S.paused);$('bPause').textContent=S.paused?'สแกนต่อ':'หยุดสแกน';$('stage').classList.toggle('paused',S.paused)}
 $('bCam').onclick=()=>{if(S.stream){stopStream();camUi()}else openCam()};
 $('bPause').onclick=()=>{S.paused=!S.paused;S.seen.clear();hud()};
 async function listDevs(){try{const ds=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind=='videoinput'),cur=track().getSettings().deviceId;
-  $('dev').innerHTML=ds.map((d,i)=>`<option value="${esc(d.deviceId)}"${d.deviceId==cur?' selected':''}>${esc(d.label||'กล้อง '+(i+1))}</option>`).join('')}catch{}}
-$('dev').onchange=e=>{S.dev=e.target.value;ls.set('dev',S.dev);openCam()};
-$('res').value=S.res;$('res').onchange=e=>{S.res=e.target.value;ls.set('res',S.res);if(S.stream)openCam()};
+  const h=ds.map((d,i)=>`<option value="${esc(d.deviceId)}"${d.deviceId==cur?' selected':''}>${esc(d.label||'กล้อง '+(i+1))}</option>`).join('');document.querySelectorAll('[data-set=dev]').forEach(s=>s.innerHTML=h)}catch{}}
 function layout(){document.querySelectorAll('[data-rot]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.rot==S.rot));$('rotv').textContent=S.rot+'°';
-  for(const id of['bFlip','tFlip'])$(id).setAttribute('aria-pressed',S.flip);$('tFlip').textContent=S.flip?'เปิด':'ปิด';
+  syncTogs();
   const[rw,rh]=rdim();if(!rw){placeZone();return}const ar=rw/rh,sw=S.rot%180;$('stage').style.setProperty('--ar',ar);
   video.style.width=sw?100/ar+'%':'100%';video.style.height=sw?100*ar+'%':'100%';video.style.transform=`translate(-50%,-50%) rotate(${S.rot}deg)${S.flip?' scaleX(-1)':''}`;placeZone();info()}
 function info(){const[rw,rh]=S.stream?rdim():[0,0];let fps='';try{const f=track().getSettings().frameRate;if(f)fps=` · ${Math.round(f)} เฟรม/วินาที`}catch{}
@@ -312,7 +326,6 @@ video.addEventListener('resize',layout);
 const setRot=r=>{S.rot=(r%360+360)%360;ls.set('rot',S.rot);S.seen.clear();layout()};
 document.querySelectorAll('[data-rot]').forEach(b=>b.onclick=()=>setRot(+b.dataset.rot));
 $('bRotL').onclick=()=>setRot(S.rot-90);$('bRotR').onclick=()=>setRot(S.rot+90);
-$('bFlip').onclick=$('tFlip').onclick=()=>{S.flip=!S.flip;ls.set('flip',S.flip);layout()};
 $('bFull').onclick=()=>{(document.fullscreenElement?document.exitFullscreen():$('camwrap').requestFullscreen()).catch(()=>toast('ขยายเต็มจอไม่ได้',true))};
 document.addEventListener('fullscreenchange',()=>$('bFull').textContent=document.fullscreenElement?'ออกจากเต็มจอ':'เต็มจอ');
 
@@ -325,7 +338,7 @@ function buildAdj(){const t=track(),box=$('adj');if(!t||!t.getCapabilities){box.
   if(cap.focusMode&&cap.focusMode.includes('manual')&&cap.focusMode.length>1)h+=`<div class="f"><span>โฟกัส</span><select data-adj="focusMode"><option value="continuous">อัตโนมัติ</option><option value="manual">ปรับเอง</option></select></div>`;
   for(const[k,n]of ADJ){const c=cap[k];if(c&&c.max>c.min)h+=`<div class="f"><span>${n} <small data-v="${k}"></small></span><input type="range" data-adj="${k}" min="${c.min}" max="${c.max}" step="${c.step||((c.max-c.min)/100)}"></div>`}
   if(cap.torch)h+=`<div class="f"><span>ไฟฉายของกล้อง</span><button data-adj="torch" aria-pressed="false">ปิด</button></div>`;
-  box.className='';box.innerHTML=h?h+`<button id="adjReset" style="margin-top:8px">คืนค่าเริ่มต้น</button>`:'<span class="s">กล้องนี้ไม่เปิดให้ปรับค่าผ่านเบราว์เซอร์ ปรับได้จากโปรแกรมของกล้องเอง</span>';
+  box.className=h?'':'s';box.innerHTML=h?`<div class="qg">${h}</div><button id="adjReset" style="margin-top:8px">คืนค่ากล้องเริ่มต้น</button>`:'กล้องนี้ไม่เปิดให้ปรับซูม โฟกัส หรือแสงผ่านเบราว์เซอร์ ปรับได้จากโปรแกรมของกล้องเอง';
   const all={...cur,...saved};
   box.querySelectorAll('[data-adj]').forEach(el=>{const k=el.dataset.adj,v=all[k];
     if(el.tagName=='BUTTON'){el.setAttribute('aria-pressed',!!v);el.textContent=v?'เปิด':'ปิด';el.onclick=()=>{const nv=el.getAttribute('aria-pressed')!='true';el.setAttribute('aria-pressed',nv);el.textContent=nv?'เปิด':'ปิด';applyAdj({torch:nv});save(k,nv)}}
@@ -335,7 +348,6 @@ function buildAdj(){const t=track(),box=$('adj');if(!t||!t.getCapabilities){box.
   const syncFocus=()=>{const fs=box.querySelector('[data-adj=focusMode]'),fd=box.querySelector('[data-adj=focusDistance]');if(fs&&fd)fd.disabled=fs.value!='manual'};syncFocus();
   const o={};for(const[k,v]of Object.entries(saved))if(cap[k]!=null)o[k]=v;if(Object.keys(o).length)applyAdj(o);
   const r=$('adjReset');if(r)r.onclick=()=>{const o={};for(const k of[...ADJ.map(a=>a[0]),'focusMode','torch'])if(cap[k]!=null&&def[k]!=null)o[k]=def[k];applyAdj(o);ls.set(key,{});setTimeout(buildAdj,200)}}
-$('bAdj').onclick=()=>openSet('s-adj');
 
 /* ---------- กรอบอ่านรหัส: วาด ลาก ปรับขนาด ---------- */
 const zone=$('zone'),stage=$('stage');
@@ -479,7 +491,7 @@ function classify(text,code){let P=prep(text);const C=code.toUpperCase(),out={pl
 
 /* ---------- ประมวลผลหนึ่งชิ้น ---------- */
 function stamped(c,it){const fs=Math.max(16,Math.round(Math.max(c.width,c.height)/70)),pd=Math.round(fs*.55),lh=fs*1.3,
-  l=[`${dstr(it.time)} ${tstr(it.time)}  ·  ${it.name}`,`${it.plat} / ${it.car}${it.manual?'  ·  ถ่ายเอง':''}  ·  ParcelScan v1.12.0`],h=Math.round(l.length*lh+pd*2),o=mk(c.width,c.height+h),x=o.getContext('2d');
+  l=[`${dstr(it.time)} ${tstr(it.time)}  ·  ${it.name}`,`${it.plat} / ${it.car}${it.manual?'  ·  ถ่ายเอง':''}  ·  ParcelScan v1.13.0`],h=Math.round(l.length*lh+pd*2),o=mk(c.width,c.height+h),x=o.getContext('2d');
   x.drawImage(c,0,0);x.fillStyle='#111';x.fillRect(0,c.height,o.width,h);x.fillStyle='#fff';x.font=`600 ${fs}px Inter,"Noto Sans Thai",sans-serif`;x.textBaseline='top';
   l.forEach((s,i)=>x.fillText(s,pd,c.height+pd+i*lh,o.width-pd*2));return o}
 const toJpg=c=>new Promise((res,rej)=>c.toBlob(b=>b?res(b):rej(new Error('สร้างไฟล์ JPG ไม่ได้')),'image/jpeg',+S.qual));
@@ -586,11 +598,15 @@ $('dlg').addEventListener('close',()=>setImg(''));
 /* ---------- ตั้งค่า ---------- */
 function openSet(sec){$('set').showModal();if(sec)$(sec).scrollIntoView({block:'start'})}
 $('bSet').onclick=()=>openSet();$('sclose').onclick=()=>$('set').close();$('set').addEventListener('click',e=>{if(e.target==$('set'))$('set').close()});
-for(const[id,k,cb]of[['tStamp','stamp'],['tSound','sound',v=>v&&beep('ok')],['tSharp','sharp'],['tThai','thai',v=>v&&S.stream&&initOcr()]]){const b=$(id),sh=()=>{b.setAttribute('aria-pressed',S[k]);b.textContent=S[k]?'เปิด':'ปิด'};sh();
-  b.onclick=()=>{S[k]=!S[k];ls.set(k,S[k]);sh();if(cb)cb(S[k])}}
-$('minlen').value=S.minlen;$('minlen').onchange=e=>{S.minlen=cl(Math.round(+e.target.value)||8,4,40);e.target.value=S.minlen;ls.set('minlen',S.minlen)};
-$('smode').value=S.smode;$('smode').onchange=e=>{S.smode=e.target.value;ls.set('smode',S.smode)};
-$('qual').value=String(S.qual);$('qual').onchange=e=>{S.qual=+e.target.value;ls.set('qual',S.qual)};
+/* ค่าเดียวกันมีทั้งในแผงปรับแต่งด่วนและหน้าตั้งค่า: ผูกด้วย data-tog / data-set แล้วซิงก์ทุกจุด */
+const TOG={sound:v=>v&&beep('ok'),thai:v=>v&&S.stream&&initOcr(),flip:()=>{S.seen.clear();layout()}};
+function syncTogs(){document.querySelectorAll('[data-tog]').forEach(b=>{const v=!!S[b.dataset.tog];b.setAttribute('aria-pressed',v);if(b.classList.contains('sw'))b.textContent=v?'เปิด':'ปิด'})}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-tog]');if(!b)return;const k=b.dataset.tog;S[k]=!S[k];ls.set(k,S[k]);syncTogs();if(TOG[k])TOG[k](S[k])});
+const SET={dev:()=>openCam(),res:()=>{if(S.stream)openCam()},minlen:v=>cl(Math.round(+v)||8,4,40),qual:v=>+v};
+function syncSets(){document.querySelectorAll('[data-set]').forEach(el=>{const k=el.dataset.set;if(k!='dev'&&document.activeElement!==el)el.value=String(S[k])})}
+document.addEventListener('change',e=>{const el=e.target.closest('[data-set]');if(!el)return;const k=el.dataset.set;let v=el.value;if(k=='minlen'||k=='qual')v=SET[k](v);S[k]=v;ls.set(k,v);
+  if(k=='dev')document.querySelectorAll('[data-set=dev]').forEach(s=>s.value=v);syncSets();if(k=='dev'||k=='res')SET[k]()});
+syncTogs();syncSets();
 const RT={text:'ข้อความบนฉลาก',prefix:'รหัสขึ้นต้นด้วย',pattern:'รูปแบบรหัส'};
 function renderRules(){$('rules').innerHTML=S.rules.map((r,i)=>`<div class="rule" data-i="${i}"><select data-k="t" aria-label="ตรวจจาก">${Object.entries(RT).map(([v,n])=>`<option value="${v}"${r.t==v?' selected':''}>${n}</option>`).join('')}</select>
   <input data-k="p" value="${esc(r.p)}" placeholder="เช่น SPX" aria-label="ข้อความ"><input data-k="plat" list="plats" value="${esc(r.plat)}" placeholder="แพลตฟอร์ม" aria-label="แพลตฟอร์ม"><input data-k="car" list="cars" value="${esc(r.car)}" placeholder="ขนส่ง" aria-label="ขนส่ง">
@@ -605,7 +621,7 @@ $('rtest').oninput=testRules;
 $('builtin').innerHTML=BUILT.map(r=>`<li>${esc(RT[r.t])} “${esc(r.p)}” → ${esc([r.plat,r.car].filter(Boolean).join(' / '))}</li>`).join('');
 async function loadSettingsFile(){try{const f=await(await S.root.getFileHandle(SETF)).getFile(),j=JSON.parse(await f.text());if(Array.isArray(j.rules)){S.rules=j.rules.filter(r=>r&&RT[r.t]).map(r=>({t:r.t,p:String(r.p||''),plat:String(r.plat||''),car:String(r.car||'')}));ls.set('rules',S.rules);renderRules()}}
   catch(e){if(S.rules.length)saveSettingsFile()}}
-async function saveSettingsFile(){if(!S.root)return;try{const fh=await S.root.getFileHandle(SETF,{create:true}),w=await fh.createWritable();await w.write(JSON.stringify({app:'ParcelScan',version:'1.12.0',rules:S.rules},null,2));await w.close()}catch{}}
+async function saveSettingsFile(){if(!S.root)return;try{const fh=await S.root.getFileHandle(SETF,{create:true}),w=await fh.createWritable();await w.write(JSON.stringify({app:'ParcelScan',version:'1.13.0',rules:S.rules},null,2));await w.close()}catch{}}
 renderRules();fillLists();
 
 /* ---------- ปุ่มลัด ---------- */
