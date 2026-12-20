@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ParcelScan v1.18.1</title>
+<title>ParcelScan v1.19.0</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600&family=Inter:wght@400;600&family=Noto+Sans+Thai:wght@400;600&display=swap" rel="stylesheet">
 <style>
 /* VOICE: เครื่องมือหน้างาน อ่านเร็ว ไม่มีของตกแต่ง
@@ -118,7 +118,7 @@ kbd{font:12px Inter,sans-serif;border:1px solid var(--line);border-radius:4px;pa
 </head>
 <body>
 <header>
-  <h1>ParcelScan <small>v1.18.1</small></h1>
+  <h1>ParcelScan <small>v1.19.0</small></h1>
   <div class="sp"><span class="s">โฟลเดอร์หลัก</span> <span id="folder">ยังไม่ได้เลือก</span></div>
   <button id="bResume" hidden></button>
   <button id="bFolder">เลือกโฟลเดอร์หลัก</button>
@@ -201,7 +201,7 @@ kbd{font:12px Inter,sans-serif;border:1px solid var(--line);border-radius:4px;pa
     <div class="f"><span>รอให้วางนิ่งก่อนถ่าย<small>กันถ่ายตอนกล่องยังเลื่อนอยู่ ฉลากยังไม่เข้าเฟรม</small></span><select data-set="steady"><option value="0">ไม่รอ</option><option value="0.3">0.3 วินาที</option><option value="0.5">0.5 วินาที</option><option value="0.8">0.8 วินาที</option><option value="1.2">1.2 วินาที</option></select></div>
     <div class="f"><span>เว้นระยะหลังถ่าย<small>ช่วงนี้จะไม่ถ่ายชิ้นใหม่ ให้เวลายกออกและวางชิ้นถัดไป</small></span><select data-set="cool"><option value="0.5">0.5 วินาที</option><option value="1">1 วินาที</option><option value="1.5">1.5 วินาที</option><option value="2">2 วินาที</option><option value="3">3 วินาที</option></select></div>
     <div class="f"><span>รหัสต้องยาวอย่างน้อย<small>ตัวอักษรและตัวเลขรวมกัน</small></span><input data-set="minlen" type="number" min="4" max="40" style="width:6em"></div>
-    <div class="f"><span>เลือกเฟรมที่คมที่สุดก่อนถ่าย<small>ช้าขึ้นราว 0.4 วินาที แต่ภาพเบลอน้อยลง</small></span><button data-tog="sharp" class="sw">เปิด</button></div>
+    <div class="f"><span>เลือกเฟรมที่คมที่สุด<small>เลือกจากเฟรมระหว่างรอให้นิ่ง ไม่ทำให้ถ่ายช้าลง</small></span><button data-tog="sharp" class="sw">เปิด</button></div>
     <h3 id="s-crop">การครอป</h3>
     <div class="f"><span>อัตราส่วนภาพ</span><select data-set="ratio"><option value="free">ตามภาพ (ตัดแค่มุมว่าง)</option><option value="1">1:1 จัตุรัส</option><option value="1.3333">4:3 แนวนอน</option><option value="0.75">3:4 แนวตั้ง</option><option value="1.5">3:2 แนวนอน</option><option value="0.6667">2:3 แนวตั้ง</option><option value="1.7778">16:9 แนวนอน</option><option value="0.5625">9:16 แนวตั้ง</option></select></div>
     <div class="f"><span>ขนาดครอป <b id="cpctv"></b><small>100% = ใหญ่สุดที่ไม่มีมุมว่าง · ถ้าหาขอบฉลากเจอ จะไม่ตัดฉลาก</small></span><input type="range" data-set="cpct" min="30" max="100" step="5" aria-label="ขนาดครอป"></div>
@@ -242,7 +242,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const WAIT='รอตรวจ', XS=['.full','.label'], SETF='parcelscan-settings.json';
 const ls={get(k,d){try{const v=localStorage.getItem('ps.'+k);return v==null?d:JSON.parse(v)}catch{return d}},set(k,v){try{localStorage.setItem('ps.'+k,JSON.stringify(v))}catch{}}};
 const S={root:null,rot:ls.get('rot',0),flip:ls.get('flip',false),zone:ls.get('zone',{x:.3,y:.3,w:.4,h:.4}),stamp:ls.get('stamp',true),sound:ls.get('sound',true),dev:ls.get('dev',''),res:ls.get('res','max'),
-  minlen:ls.get('minlen',8),sharp:ls.get('sharp',true),ratio:ls.get('ratio','free'),cpct:ls.get('cpct',100),steady:ls.get('steady','0.5'),cool:ls.get('cool','1.5'),coolUntil:0,cand:null,center:ls.get('center',true),smode:({label:'crop'})[ls.get('smode','both')]||ls.get('smode','both'),qual:ls.get('qual',0.92),thai:ls.get('thai',true),rules:ls.get('rules',[]),
+  minlen:ls.get('minlen',8),sharp:ls.get('sharp',true),ratio:ls.get('ratio','free'),cpct:ls.get('cpct',100),steady:ls.get('steady','0.3'),cool:ls.get('cool','1'),coolUntil:0,cand:null,center:ls.get('center',true),smode:({label:'crop'})[ls.get('smode','both')]||ls.get('smode','both'),qual:ls.get('qual',0.92),thai:ls.get('thai',true),rules:ls.get('rules',[]),
   index:new Map(),items:[],queue:[],busy:false,seen:new Map(),stream:null,paused:false,grabbing:false,ocrE:null,ocrT:null,ocrState:'ยังไม่เริ่ม',seq:0,filter:'all',lastRead:null};
 const video=$('view'),scan=document.createElement('canvas'),sctx=scan.getContext('2d',{willReadFrequently:true});
 const mk=(w,h)=>{const c=document.createElement('canvas');c.width=Math.max(1,Math.round(w));c.height=Math.max(1,Math.round(h));return c};
@@ -383,7 +383,7 @@ async function decode(){const[rw,rh]=rdim();if(!rw)return null;const z=realZone(
   if(!reader){const Z=ZXing,h=new Map();h.set(Z.DecodeHintType.TRY_HARDER,true);reader=new Z.MultiFormatReader();reader.setHints(h)}
   try{const t=reader.decodeWithState(new ZXing.BinaryBitmap(new ZXing.HybridBinarizer(new ZXing.HTMLCanvasElementLuminanceSource(scan)))).getText().trim();return{text:t,pos:zc,others:[t]}}catch{return null}}
 async function tick(){if(document.hidden||!S.stream||video.readyState<2||drag||S.paused||S.grabbing||$('ask').open){setTimeout(tick,150);return}
-  let r=null;const t0=performance.now();try{r=await decode()}catch{}const now=performance.now();setTimeout(tick,Math.max(120,(now-t0)*2));
+  let r=null;const t0=performance.now();try{r=await decode()}catch{}const now=performance.now();setTimeout(tick,Math.max(80,(now-t0)*1.25));
   const here=new Set(r&&r.text?[r.text,...r.others]:[]);
   for(const[c,v]of S.seen){if(here.has(c)){v.at=now;v.miss=0}else if(++v.miss>=3&&now-v.at>1000)S.seen.delete(c)}   // ถ่ายแล้ว: ต้องยกออกจริง (ไม่เจอ 3 รอบติดและเกิน 1 วินาที) จึงถ่ายรหัสเดิมซ้ำได้
   const t=r&&r.text;zone.classList.toggle('hit',!!t);const rd=$('read');rd.hidden=false;
@@ -393,9 +393,10 @@ async function tick(){if(document.hidden||!S.stream||video.readyState<2||drag||S
   if(S.seen.has(t)){S.cand=null;rd.textContent=`${t} · ถ่ายแล้ว ยกออกเพื่อวางชิ้นถัดไป`;return}
   if(now<S.coolUntil){S.cand=null;rd.textContent=`พักก่อนถ่ายชิ้นต่อไป ${((S.coolUntil-now)/1000).toFixed(1)} วินาที`;return}   // เว้นระยะหลังถ่าย
   const[rw,rh]=rdim(),c=S.cand,move=c&&c.text==t?Math.hypot(r.pos.x-c.x,r.pos.y-c.y)/Math.hypot(rw,rh):1;
-  if(!c||c.text!=t||move>.015){S.cand={text:t,x:r.pos.x,y:r.pos.y,since:now};if(+S.steady>0){rd.textContent=`${t} · วางให้นิ่งสักครู่…`;return}}   // ยังเลื่อนอยู่: เริ่มนับใหม่
-  else{c.x=r.pos.x;c.y=r.pos.y;if(now-c.since<+S.steady*1000){rd.textContent=`${t} · วางให้นิ่งสักครู่…`;return}}
-  S.cand=null;rd.textContent=t;for(const x of here)S.seen.set(x,{at:now,miss:0});S.coolUntil=now+(+S.cool)*1000;grab(t,r.pos)}   // รหัสอื่นบนพัสดุชิ้นเดียวกันไม่สั่งถ่ายซ้ำ
+  const keep=k=>{if(!S.sharp)return;const f=frame(),q=sharpness(f);if(!k.best||q>k.bs){k.best=f;k.bs=q;k.pos=r.pos}};   // เก็บเฟรมที่คมที่สุดระหว่างรอให้นิ่ง ไม่ต้องรอถ่ายเพิ่มทีหลัง
+  if(!c||c.text!=t||move>.015){const k=S.cand={text:t,x:r.pos.x,y:r.pos.y,since:now};keep(k);if(+S.steady>0){rd.textContent=`${t} · วางให้นิ่งสักครู่…`;return}}   // ยังเลื่อนอยู่: เริ่มนับใหม่
+  else{c.x=r.pos.x;c.y=r.pos.y;keep(c);if(now-c.since<+S.steady*1000){rd.textContent=`${t} · วางให้นิ่งสักครู่…`;return}}
+  const k=S.cand;S.cand=null;rd.textContent=t;for(const x of here)S.seen.set(x,{at:now,miss:0});S.coolUntil=now+(+S.cool)*1000;shoot(t,k&&k.best?k.pos:r.pos,k&&k.best)}   // รหัสอื่นบนพัสดุชิ้นเดียวกันไม่สั่งถ่ายซ้ำ
 
 /* ---------- ถ่ายภาพ: เลือกเฟรมที่คมที่สุด ---------- */
 function sharpness(c){const z=realZone(),sw=320,sh=Math.max(8,Math.round(320*z.h*c.height/(z.w*c.width))),t=mk(sw,sh),x=t.getContext('2d',{willReadFrequently:true});
@@ -403,10 +404,7 @@ function sharpness(c){const z=realZone(),sw=320,sh=Math.max(8,Math.round(320*z.h
   for(let i=0;i<g.length;i++)g[i]=d[i*4]*.3+d[i*4+1]*.59+d[i*4+2]*.11;let s=0,s2=0,n=0;
   for(let y=1;y<sh-1;y++)for(let x2=1;x2<sw-1;x2++){const i=y*sw+x2,l=4*g[i]-g[i-1]-g[i+1]-g[i-sw]-g[i+sw];s+=l;s2+=l*l;n++}return n?s2/n-(s/n)**2:0}
 function flash(){const f=$('flash');f.classList.remove('on');void f.offsetWidth;f.classList.add('on')}
-async function grab(code,pos){S.grabbing=true;flash();beep(S.index.has(keyOf(safeName(code)))?'upd':'ok');
-  try{let best=frame(),bs=S.sharp?sharpness(best):0;
-    if(S.sharp)for(let i=0;i<3;i++){await sleep(110);const c=frame(),s=sharpness(c);if(s>bs){bs=s;best=c}}
-    capture(code,pos,best,false)}finally{S.grabbing=false}}
+function shoot(code,pos,best){flash();beep(S.index.has(keyOf(safeName(code)))?'upd':'ok');capture(code,pos,best||frame(),false)}
 $('bShot').onclick=async()=>{if(!S.stream)return;const c=frame(),zc=(()=>{const[rw,rh]=rdim(),z=realZone();return{x:(z.x+z.w/2)*rw,y:(z.y+z.h/2)*rh,size:Math.min(z.w*rw,z.h*rh)/2,ang:null}})();
   flash();const lr=S.lastRead&&performance.now()-S.lastRead.at<3000?S.lastRead.text:'';
   const code=await ask('ถ่ายเอง','ใส่รหัสพัสดุสำหรับตั้งชื่อไฟล์ ใช้เมื่อสแกนรหัสไม่ติด',{input:lr,yes:'บันทึก'});if(!code)return;
@@ -536,7 +534,7 @@ function classify(text,code){let P=prep(text);const C=code.toUpperCase(),out={pl
 
 /* ---------- ประมวลผลหนึ่งชิ้น ---------- */
 function stamped(c,it){const fs=Math.max(16,Math.round(Math.max(c.width,c.height)/70)),pd=Math.round(fs*.55),lh=fs*1.3,
-  l=[`${dstr(it.time)} ${tstr(it.time)}  ·  ${it.name}`,`${it.plat} / ${it.car}${it.manual?'  ·  ถ่ายเอง':''}  ·  ParcelScan v1.18.1`],h=Math.round(l.length*lh+pd*2),o=mk(c.width,c.height+h),x=o.getContext('2d');
+  l=[`${dstr(it.time)} ${tstr(it.time)}  ·  ${it.name}`,`${it.plat} / ${it.car}${it.manual?'  ·  ถ่ายเอง':''}  ·  ParcelScan v1.19.0`],h=Math.round(l.length*lh+pd*2),o=mk(c.width,c.height+h),x=o.getContext('2d');
   x.drawImage(c,0,0);x.fillStyle='#111';x.fillRect(0,c.height,o.width,h);x.fillStyle='#fff';x.font=`600 ${fs}px Inter,"Noto Sans Thai",sans-serif`;x.textBaseline='top';
   l.forEach((s,i)=>x.fillText(s,pd,c.height+pd+i*lh,o.width-pd*2));return o}
 const toJpg=c=>new Promise((res,rej)=>c.toBlob(b=>b?res(b):rej(new Error('สร้างไฟล์ JPG ไม่ได้')),'image/jpeg',+S.qual));
@@ -680,7 +678,7 @@ $('rtest').oninput=testRules;
 $('builtin').innerHTML=BUILT.map(r=>`<li>${esc(RT[r.t])} “${esc(r.p)}” → ${esc([r.plat,r.car].filter(Boolean).join(' / '))}</li>`).join('');
 async function loadSettingsFile(){try{const f=await(await S.root.getFileHandle(SETF)).getFile(),j=JSON.parse(await f.text());if(Array.isArray(j.rules)){S.rules=j.rules.filter(r=>r&&RT[r.t]).map(r=>({t:r.t,p:String(r.p||''),plat:String(r.plat||''),car:String(r.car||'')}));ls.set('rules',S.rules);renderRules()}}
   catch(e){if(S.rules.length)saveSettingsFile()}}
-async function saveSettingsFile(){if(!S.root)return;try{const fh=await S.root.getFileHandle(SETF,{create:true}),w=await fh.createWritable();await w.write(JSON.stringify({app:'ParcelScan',version:'1.18.1',rules:S.rules},null,2));await w.close()}catch{}}
+async function saveSettingsFile(){if(!S.root)return;try{const fh=await S.root.getFileHandle(SETF,{create:true}),w=await fh.createWritable();await w.write(JSON.stringify({app:'ParcelScan',version:'1.19.0',rules:S.rules},null,2));await w.close()}catch{}}
 renderRules();fillLists();
 
 /* ---------- ปุ่มลัด ---------- */
